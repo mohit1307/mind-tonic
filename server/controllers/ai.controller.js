@@ -23,7 +23,10 @@ class AIController {
 
   async confirmAction(req, res, next) {
     try {
-      const { actionId } = req.params;
+      const actionId = req.params.actionId || req.body.actionId;
+      if (!actionId) {
+        return apiResponse.error(res, 400, 'Action ID is required', 'MISSING_ACTION_ID');
+      }
       const result = await aiService.confirmAction(req.user.id, actionId);
       return apiResponse.success(res, result, 'Action confirmed and executed');
     } catch (error) {
@@ -33,7 +36,10 @@ class AIController {
 
   async rejectAction(req, res, next) {
     try {
-      const { actionId } = req.params;
+      const actionId = req.params.actionId || req.body.actionId;
+      if (!actionId) {
+        return apiResponse.error(res, 400, 'Action ID is required', 'MISSING_ACTION_ID');
+      }
       const result = await aiService.rejectAction(req.user.id, actionId);
       return apiResponse.success(res, result, 'Action cancelled');
     } catch (error) {

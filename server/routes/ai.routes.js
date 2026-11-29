@@ -11,7 +11,9 @@ router.use(auth);
 // Chat & Action confirmation
 router.post('/chat', aiLimiter, aiController.chat);
 router.post('/actions/:actionId/confirm', aiController.confirmAction);
+router.post('/actions/confirm', aiController.confirmAction);
 router.post('/actions/:actionId/reject', aiController.rejectAction);
+router.post('/actions/reject', aiController.rejectAction);
 
 // Conversation management
 router.get('/conversations', aiController.getConversations);
