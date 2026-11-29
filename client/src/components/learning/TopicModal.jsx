@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Input from '../common/Input';
+import { AlertCircle } from 'lucide-react';
 
 export default function TopicModal({
   isOpen,
@@ -65,70 +66,61 @@ export default function TopicModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs">
-            {error}
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
         <Input
-          label="Topic / Concept Name"
-          placeholder="e.g. Binary Search Trees, Virtual Memory, Concurrency Locks"
+          label="Topic / Chapter Name"
+          placeholder="e.g. Binary Search Trees, Pointers & Memory"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Difficulty
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-700">Difficulty</label>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
+              <option value="easy">Easy (Foundational)</option>
+              <option value="medium">Medium (Standard)</option>
+              <option value="hard">Hard (Complex / Exam focus)</option>
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Confidence Level
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-700">Initial Confidence</label>
             <select
               value={confidence}
               onChange={(e) => setConfidence(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
-              <option value="low">Low (Needs practice)</option>
-              <option value="medium">Medium (Understood)</option>
-              <option value="high">High (Mastered)</option>
+              <option value="low">Low (Needs multiple reviews)</option>
+              <option value="medium">Medium (Understood basics)</option>
+              <option value="high">High (Confident)</option>
             </select>
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            Key Concepts / Memory Prompts (Optional)
-          </label>
-          <textarea
-            rows={3}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Equations, core definitions, or questions to test yourself during Spaced Repetition reviews..."
-            className="w-full px-4 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-accent-500/50 resize-none transition-all"
-          />
-        </div>
+        <Input
+          label="Key Notes / Formulas (Optional)"
+          placeholder="Important points to recall during spaced repetition..."
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
-          <Button type="submit" loading={loading}>
-            {topic ? 'Update Topic' : 'Add Topic'}
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Saving...' : topic ? 'Update Topic' : 'Add to Syllabus'}
           </Button>
         </div>
       </form>

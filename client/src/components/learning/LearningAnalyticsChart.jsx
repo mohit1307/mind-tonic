@@ -22,16 +22,15 @@ export default function LearningAnalyticsChart({ stats }) {
   const data = stats.subjectBreakdown.map((s) => ({
     name: s.name.length > 15 ? s.name.slice(0, 15) + '...' : s.name,
     hours: s.hours,
-    color: s.color || '#6366f1',
   }));
 
   return (
     <Card className="p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-bold text-white tracking-tight">
+        <h4 className="text-sm font-bold text-slate-900">
           Hours Studied per Subject
         </h4>
-        <span className="text-2xs text-slate-400 font-medium">
+        <span className="text-xs text-slate-500 font-medium">
           Total: {stats.totalStudyHours} hours
         </span>
       </div>
@@ -39,7 +38,7 @@ export default function LearningAnalyticsChart({ stats }) {
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
             <XAxis
               dataKey="name"
               stroke="#64748b"
@@ -52,19 +51,16 @@ export default function LearningAnalyticsChart({ stats }) {
             <YAxis stroke="#64748b" fontSize={11} tickLine={false} unit="h" />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#0f172a',
-                border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '12px',
-                color: '#fff',
+                backgroundColor: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '8px',
+                color: '#0f172a',
                 fontSize: '12px',
+                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
               }}
               formatter={(value) => [`${value} hours`, 'Study Time']}
             />
-            <Bar dataKey="hours" radius={[6, 6, 0, 0]}>
-              {data.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Bar>
+            <Bar dataKey="hours" radius={[4, 4, 0, 0]} fill="#0f172a" />
           </BarChart>
         </ResponsiveContainer>
       </div>

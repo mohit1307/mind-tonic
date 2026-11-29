@@ -33,79 +33,70 @@ export default function HabitCard({ habit, onToggle, onEdit, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const IconComponent = ICON_MAP[habit.icon] || Target;
   const isDoneToday = habit.isCompletedToday;
+  const habitId = habit.id || habit._id;
 
   return (
     <div
       className={`
-        glass-card p-4 sm:p-5 transition-all duration-200 border
-        hover:border-accent-500/30 group relative
-        ${isDoneToday ? 'bg-surface/90 border-white/10' : 'bg-surface/60 border-white/5'}
+        bg-white border border-slate-200 rounded-xl p-4 transition-colors duration-150 ease-out
+        hover:border-slate-300 group relative flex flex-col justify-between space-y-3
       `}
     >
       <div className="flex items-start justify-between gap-3">
         {/* Left: Icon & Details */}
-        <div className="flex items-start gap-3.5 flex-1 min-w-0">
-          {/* Custom color icon container */}
-          <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-inner-glow transition-transform duration-200 group-hover:scale-105"
-            style={{
-              backgroundColor: `${habit.color}20`,
-              color: habit.color,
-              border: `1px solid ${habit.color}40`,
-            }}
-          >
-            <IconComponent className="w-5 h-5" />
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0 text-slate-700">
+            <IconComponent size={18} strokeWidth={1.75} />
           </div>
 
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4
-                className={`text-sm font-semibold truncate ${
-                  isDoneToday ? 'text-slate-200' : 'text-slate-100 group-hover:text-white'
-                }`}
-              >
+              <h4 className="text-xs font-bold text-slate-900 truncate">
                 {habit.name}
               </h4>
 
-              {/* Streak Badge */}
+              {/* Actionable Streak Badge */}
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-bold ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-3xs font-semibold ${
                   habit.currentStreak > 0
-                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                    : 'bg-white/5 text-slate-500 border border-white/5'
+                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                    : 'bg-slate-50 text-slate-500 border border-slate-200'
                 }`}
               >
-                <Flame className={`w-3 h-3 ${habit.currentStreak > 0 ? 'text-amber-400 animate-pulse' : 'text-slate-500'}`} />
-                {habit.currentStreak} {habit.currentStreak === 1 ? 'day' : 'days'}
+                <Flame size={12} strokeWidth={1.75} className={habit.currentStreak > 0 ? 'text-amber-600' : 'text-slate-400'} />
+                {habit.currentStreak} {habit.currentStreak === 1 ? 'day streak' : 'days streak'}
               </span>
+
+              {isDoneToday && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-3xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  Completed today
+                </span>
+              )}
             </div>
 
             {habit.description && (
-              <p className="text-xs text-slate-400 line-clamp-1 leading-relaxed">
+              <p className="text-2xs text-slate-500 line-clamp-1">
                 {habit.description}
               </p>
             )}
 
             {/* 7-Day History Mini Row */}
-            <div className="pt-2 flex items-center gap-1.5">
+            <div className="pt-2 flex items-center gap-1">
               {habit.history7Days?.map((d, index) => (
-                <div key={index} className="flex flex-col items-center gap-0.5">
+                <div key={index} className="flex flex-col items-center">
                   <div
                     className={`
-                      w-6 h-6 rounded-lg flex items-center justify-center text-2xs font-semibold
-                      transition-all duration-200
+                      w-6 h-6 rounded flex items-center justify-center text-3xs font-semibold
+                      transition-colors duration-150 ease-out
                       ${
                         d.completed
-                          ? 'text-white shadow-glow-sm'
-                          : 'bg-white/5 text-slate-600 border border-white/5'
+                          ? 'bg-[#0f172a] text-white'
+                          : 'bg-slate-50 text-slate-400 border border-slate-200'
                       }
                     `}
-                    style={{
-                      backgroundColor: d.completed ? habit.color : undefined,
-                    }}
                     title={`${d.date}: ${d.completed ? 'Completed' : 'Missed'}`}
                   >
-                    {d.completed ? <Check className="w-3 h-3 stroke-[3]" /> : d.dayName}
+                    {d.completed ? <Check size={12} strokeWidth={2} /> : d.dayName?.charAt(0) || '-'}
                   </div>
                 </div>
               ))}
@@ -114,58 +105,54 @@ export default function HabitCard({ habit, onToggle, onEdit, onDelete }) {
         </div>
 
         {/* Right: Big Toggle Checkbox & Action Menu */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-1.5 flex-shrink-0">
           <button
-            onClick={() => onToggle(habit._id)}
+            onClick={() => onToggle(habitId)}
             className={`
-              w-9 h-9 rounded-2xl flex items-center justify-center border transition-all duration-200
+              w-8 h-8 rounded-lg flex items-center justify-center border transition-colors duration-150 ease-out
               ${
                 isDoneToday
-                  ? 'text-white shadow-glow'
-                  : 'bg-primary-950/60 border-white/20 text-transparent hover:border-accent-400 hover:text-slate-500'
+                  ? 'bg-[#0f172a] border-[#0f172a] text-white'
+                  : 'bg-white border-slate-300 text-transparent hover:border-slate-900 hover:text-slate-400'
               }
             `}
-            style={{
-              backgroundColor: isDoneToday ? habit.color : undefined,
-              borderColor: isDoneToday ? habit.color : undefined,
-            }}
-            title={isDoneToday ? 'Mark incomplete for today' : 'Check-in for today!'}
+            title={isDoneToday ? 'Mark incomplete for today' : 'Check-in for today'}
           >
-            <Check className="w-5 h-5 stroke-[2.5]" />
+            <Check size={16} strokeWidth={2} />
           </button>
 
           {/* Action Menu */}
           <div className="relative">
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"
+              className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 opacity-0 group-hover:opacity-100 transition-opacity duration-150 ease-out"
             >
-              <MoreVertical className="w-4 h-4" />
+              <MoreVertical size={16} strokeWidth={1.75} />
             </button>
 
             {menuOpen && (
               <div
                 onMouseLeave={() => setMenuOpen(false)}
-                className="absolute right-0 top-full mt-1 w-32 glass-card p-1 shadow-2xl border border-white/10 z-20 animate-slide-up rounded-xl"
+                className="absolute right-0 top-full mt-1 w-28 bg-white p-1 shadow-lg border border-slate-200 z-20 rounded-lg text-xs"
               >
                 <button
                   onClick={() => {
                     onEdit(habit);
                     setMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors text-left"
+                  className="w-full flex items-center gap-1.5 px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-50 rounded transition-colors text-left"
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
+                  <Edit2 size={13} strokeWidth={1.75} />
                   Edit
                 </button>
                 <button
                   onClick={() => {
-                    onDelete(habit._id);
+                    onDelete(habitId);
                     setMenuOpen(false);
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-danger-400 hover:text-danger-300 hover:bg-danger-500/10 rounded-lg transition-colors text-left"
+                  className="w-full flex items-center gap-1.5 px-2 py-1.5 text-xs text-rose-600 hover:bg-rose-50 rounded transition-colors text-left"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 size={13} strokeWidth={1.75} />
                   Delete
                 </button>
               </div>

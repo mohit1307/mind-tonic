@@ -139,7 +139,6 @@ class TaskService {
 
     const { data, error, count } = await q;
     if (error) {
-      console.warn('getTasks fallback:', error.message);
       const fallback = typeof supabaseDb._memoryFindMany === 'function'
         ? supabaseDb._memoryFindMany('tasks', { user_id: userId }, { limit: limitNum, offset })
         : { data: [], count: 0 };
@@ -239,60 +238,55 @@ class TaskService {
    * Get overdue tasks
    */
   async getOverdueTasks(userId) {
-    const { data } = await supabaseDb.client
-      .from('tasks')
-      .select('*')
-      .eq('user_id', userId)
-      .neq('status', 'completed')
-      .lt('deadline', new Date().toISOString())
-      .order('deadline', { ascending: true });
-
-    return (data || []).map(mapTaskToApi);
+    try {
+      const { data } = await supabaseDb.findMany('tasks', { user_id: userId });
+      const now = new Date();
+      return (data || [])
+        .filter((t) => t.status !== 'completed' && t.deadline && new Date(t.deadline) < now)
+        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+        .map(mapTaskToApi);
+    } catch {
+      return [];
+    }
   }
 
   /**
    * Get upcoming deadlines (within next daysAhead days)
    */
   async getUpcomingDeadlines(userId, daysAhead = 7) {
-    const now = new Date();
-    const futureDate = new Date();
-    futureDate.setDate(now.getDate() + daysAhead);
+    try {
+      const { data } = await supabaseDb.findMany('tasks', { user_id: userId });
+      const now = new Date();
+      const futureDate = new Date();
+      futureDate.setDate(now.getDate() + daysAhead);
 
-    const { data } = await supabaseDb.client
-      .from('tasks')
-      .select('*')
-      .eq('user_id', userId)
-      .neq('status', 'completed')
-      .gte('deadline', now.toISOString())
-      .lte('deadline', futureDate.toISOString())
-      .order('deadline', { ascending: true });
-
-    return (data || []).map(mapTaskToApi);
+      return (data || [])
+        .filter(
+          (t) =>
+            t.status !== 'completed' &&
+            t.deadline &&
+            new Date(t.deadline) >= now &&
+            new Date(t.deadline) <= futureDate
+        )
+        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+        .map(mapTaskToApi);
+    } catch {
+      return [];
+    }
   }
 
   /**
    * Get task statistics for dashboard & metrics
    */
   async getTaskStats(userId) {
-    const { data: allTasks, error } = await supabaseDb.client
-      .from('tasks')
-      .select('status, priority, deadline')
-      .eq('user_id', userId);
-
-    if (error) {
-      console.warn('getTaskStats fallback:', error.message);
-      return {
-        total: 0,
-        completed: 0,
-        inProgress: 0,
-        pending: 0,
-        overdue: 0,
-        completionRate: 0,
-        priorityDistribution: { high: 0, medium: 0, low: 0, urgent: 0 },
-      };
+    let tasks = [];
+    try {
+      const result = await supabaseDb.findMany('tasks', { user_id: userId });
+      tasks = result.data || [];
+    } catch {
+      tasks = [];
     }
 
-    const tasks = allTasks || [];
     const now = new Date();
 
     let total = tasks.length;
@@ -311,7 +305,7 @@ class TaskService {
         overdue++;
       }
 
-      const p = t.priority || 'medium';
+      const p = t.priority === 'urgent' ? 'urgent' : t.priority || 'medium';
       if (priorityMap[p] !== undefined) {
         priorityMap[p]++;
       }

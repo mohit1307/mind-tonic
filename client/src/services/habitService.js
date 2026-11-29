@@ -6,7 +6,7 @@ export const habitService = {
    */
   async getHabits() {
     const response = await api.get('/habits');
-    return response.data?.habits || response.habits || (Array.isArray(response.data) ? response.data : []) || [];
+    return response?.data?.habits || response?.habits || (Array.isArray(response?.data) ? response.data : []) || [];
   },
 
   /**
@@ -14,7 +14,7 @@ export const habitService = {
    */
   async getHabitById(id) {
     const response = await api.get(`/habits/${id}`);
-    return response.data?.habit || response.habit || response.data;
+    return response?.data?.habit || response?.habit || response?.data || response;
   },
 
   /**
@@ -22,7 +22,7 @@ export const habitService = {
    */
   async createHabit(habitData) {
     const response = await api.post('/habits', habitData);
-    return response.data?.habit || response.habit || response.data;
+    return response?.data?.habit || response?.habit || response?.data || response;
   },
 
   /**
@@ -30,7 +30,7 @@ export const habitService = {
    */
   async updateHabit(id, updates) {
     const response = await api.put(`/habits/${id}`, updates);
-    return response.data?.habit || response.habit || response.data;
+    return response?.data?.habit || response?.habit || response?.data || response;
   },
 
   /**
@@ -38,7 +38,7 @@ export const habitService = {
    */
   async deleteHabit(id) {
     const response = await api.delete(`/habits/${id}`);
-    return response.data;
+    return response?.data || response;
   },
 
   /**
@@ -47,7 +47,7 @@ export const habitService = {
   async toggleHabit(id, date = new Date(), notes = '') {
     const dateStr = typeof date === 'string' ? date : date.toISOString().split('T')[0];
     const response = await api.post(`/habits/${id}/toggle`, { date: dateStr, notes });
-    return response.data;
+    return response?.data || response;
   },
 
   /**
@@ -55,7 +55,7 @@ export const habitService = {
    */
   async getStats() {
     const response = await api.get('/habits/stats');
-    return response.data.stats;
+    return response?.data?.stats || response?.stats || response?.data || response;
   },
 };
 

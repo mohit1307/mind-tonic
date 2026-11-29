@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Clock, CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
+import { Clock, CheckCircle2, AlertCircle, CalendarClock } from 'lucide-react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import { formatDuration } from '../../utils/formatters';
@@ -19,6 +19,8 @@ export default function RescheduleModal({
   const [error, setError] = useState('');
 
   if (!block) return null;
+
+  const blockId = block.id || block._id;
 
   const handleConfirm = async () => {
     let sTime = '';
@@ -48,7 +50,7 @@ export default function RescheduleModal({
     setError('');
 
     try {
-      await onApply(block._id, sTime, eTime);
+      await onApply(blockId, sTime, eTime);
       onClose();
     } catch (err) {
       setError(err.message || 'Failed to reschedule task');
@@ -61,40 +63,40 @@ export default function RescheduleModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Intelligent Rescheduling"
+      title="Reschedule Task"
       size="md"
     >
       <div className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="p-3.5 rounded-xl bg-primary-950/60 border border-white/5 space-y-1">
-          <span className="text-2xs font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+          <span className="text-2xs font-semibold text-slate-500 uppercase tracking-wider">
             Missed Session
           </span>
-          <h4 className="text-sm font-bold text-white">{block.title}</h4>
-          <p className="text-2xs text-slate-400">
-            Originally scheduled: {block.startTime} - {block.endTime}
+          <h4 className="text-sm font-bold text-slate-900">{block.title}</h4>
+          <p className="text-xs text-slate-500">
+            Originally scheduled: {block.startTime} – {block.endTime}
           </p>
         </div>
 
         {/* Candidate Slots */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-accent-400" />
-            AI Recommended Available Slots
+          <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <CalendarClock size={16} strokeWidth={1.75} className="text-slate-900" />
+            Recommended Available Slots
           </label>
 
           {suggestions.length === 0 ? (
             <p className="text-xs text-slate-500 py-2">
-              No automatic slots found within preferred working hours today. You may specify a custom time below.
+              No automatic slots found within today's routine. You can specify a custom time below.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="border border-slate-200 rounded-lg divide-y divide-slate-100 overflow-hidden bg-white">
               {suggestions.map((slot, index) => {
                 const isSelected =
                   (!selectedSlot && index === 0 && !useCustom) ||
@@ -109,29 +111,27 @@ export default function RescheduleModal({
                       setUseCustom(false);
                     }}
                     className={`
-                      w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all
+                      w-full p-3 flex items-center justify-between text-left transition-colors duration-150 ease-out
                       ${
                         isSelected
-                          ? 'bg-accent-500/20 text-white border-accent-500/50 shadow-glow-sm'
-                          : 'bg-white/5 text-slate-300 border-white/5 hover:border-white/20'
+                          ? 'bg-slate-100 text-slate-900'
+                          : 'hover:bg-slate-50 text-slate-700'
                       }
                     `}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary-950/50 text-accent-400">
-                        <Clock className="w-4 h-4" />
-                      </div>
+                      <Clock size={16} strokeWidth={1.75} className="text-slate-500" />
                       <div>
-                        <p className="text-xs font-bold">{slot.startTime} - {slot.endTime}</p>
-                        <p className="text-2xs text-slate-400">{slot.label}</p>
+                        <p className="text-xs font-semibold text-slate-900">{slot.startTime} – {slot.endTime}</p>
+                        <p className="text-2xs text-slate-500">{slot.label}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-white/5 text-slate-400">
+                      <span className="text-2xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                         {formatDuration(slot.durationMins)}
                       </span>
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-accent-400" />}
+                      {isSelected && <CheckCircle2 size={16} strokeWidth={1.75} className="text-slate-900" />}
                     </div>
                   </button>
                 );
@@ -141,35 +141,35 @@ export default function RescheduleModal({
         </div>
 
         {/* Custom Slot Toggle */}
-        <div className="pt-2 border-t border-white/5 space-y-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer">
+        <div className="pt-3 border-t border-slate-100 space-y-2">
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
             <input
               type="checkbox"
               checked={useCustom}
               onChange={(e) => setUseCustom(e.target.checked)}
-              className="w-4 h-4 rounded text-accent-500 bg-primary-950 border-white/20 focus:ring-accent-500/40"
+              className="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-900"
             />
             Or choose a custom time slot
           </label>
 
           {useCustom && (
-            <div className="grid grid-cols-2 gap-3 pt-1 animate-fade-in">
+            <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="text-2xs font-medium text-slate-400">Start Time</label>
+                <label className="text-xs font-medium text-slate-600 mb-1 block">Start Time</label>
                 <input
                   type="time"
                   value={customStart}
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="mt-1 w-full bg-primary-950/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-400"
                 />
               </div>
               <div>
-                <label className="text-2xs font-medium text-slate-400">End Time</label>
+                <label className="text-xs font-medium text-slate-600 mb-1 block">End Time</label>
                 <input
                   type="time"
                   value={customEnd}
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="mt-1 w-full bg-primary-950/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-400"
                 />
               </div>
             </div>
@@ -177,12 +177,11 @@ export default function RescheduleModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-white/5">
-          <Button variant="ghost" size="sm" onClick={onClose}>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button
-            size="sm"
             onClick={handleConfirm}
             loading={loading}
             icon={CheckCircle2}

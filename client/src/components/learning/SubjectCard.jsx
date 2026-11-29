@@ -9,21 +9,19 @@ import {
   Trash2,
   Edit2,
   Clock,
-  Sparkles,
 } from 'lucide-react';
-import Card from '../common/Card';
 import Button from '../common/Button';
 
 const CONFIDENCE_BADGES = {
-  low: 'bg-danger-500/15 text-danger-300 border-danger-500/30',
-  medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  high: 'bg-success-500/15 text-success-300 border-success-500/30',
+  low: 'bg-rose-50 text-rose-800 border-rose-200',
+  medium: 'bg-amber-50 text-amber-800 border-amber-200',
+  high: 'bg-emerald-50 text-emerald-800 border-emerald-200',
 };
 
 const DIFFICULTY_BADGES = {
-  easy: 'text-slate-400',
-  medium: 'text-amber-400',
-  hard: 'text-rose-400',
+  easy: 'text-slate-500',
+  medium: 'text-amber-700',
+  hard: 'text-rose-700',
 };
 
 export default function SubjectCard({
@@ -42,49 +40,44 @@ export default function SubjectCard({
   const hoursStudied = stats.totalStudyHours || 0;
   const targetHours = subject.targetHours || 20;
   const hoursPct = stats.hoursProgressPercent || 0;
+  const subjectId = subject.id || subject._id;
 
   return (
-    <Card className="p-5 border hover:border-white/20 transition-all space-y-4">
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 transition-colors duration-150 ease-out hover:border-slate-300 space-y-4">
       {/* Top Header */}
       <div className="flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3.5 flex-1 min-w-0">
-          <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center text-white flex-shrink-0 shadow-glow-sm"
-            style={{ backgroundColor: subject.color || '#6366f1' }}
-          >
-            <BookOpen className="w-5 h-5" />
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-700 flex-shrink-0">
+            <BookOpen size={18} strokeWidth={1.75} />
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base font-bold text-white truncate">{subject.name}</h3>
+              <h3 className="text-sm font-bold text-slate-900 truncate">{subject.name}</h3>
               {subject.code && (
-                <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10 uppercase">
+                <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 uppercase">
                   {subject.code}
                 </span>
               )}
             </div>
 
             {subject.description && (
-              <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{subject.description}</p>
+              <p className="text-2xs text-slate-500 mt-0.5 line-clamp-1">{subject.description}</p>
             )}
 
             {/* Target Hours Progress */}
             <div className="mt-2.5 space-y-1">
-              <div className="flex items-center justify-between text-2xs text-slate-400">
+              <div className="flex items-center justify-between text-2xs text-slate-500">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-accent-400" />
+                  <Clock size={12} strokeWidth={1.75} />
                   {hoursStudied}h / {targetHours}h studied
                 </span>
-                <span className="font-semibold text-slate-300">{hoursPct}%</span>
+                <span className="font-semibold text-slate-700">{hoursPct}%</span>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-white/5 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.min(100, hoursPct)}%`,
-                    backgroundColor: subject.color || '#6366f1',
-                  }}
+                  className="h-full rounded-full bg-[#0f172a] transition-all duration-300 ease-out"
+                  style={{ width: `${Math.min(100, hoursPct)}%` }}
                 />
               </div>
             </div>
@@ -92,55 +85,54 @@ export default function SubjectCard({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1.5 flex-shrink-0">
+        <div className="flex items-center gap-1 flex-shrink-0">
           <Button
             size="sm"
-            onClick={() => onStartTimer(subject._id)}
+            onClick={() => onStartTimer(subjectId)}
             icon={Play}
-            className="bg-accent-500/20 text-accent-300 border-accent-500/40 hover:bg-accent-500/30 font-semibold"
           >
             Timer
           </Button>
 
           <button
             onClick={() => onAddTopic(subject)}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors border border-white/5"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out"
             title="Add Topic"
           >
-            <Plus className="w-4 h-4" />
+            <Plus size={16} strokeWidth={1.75} />
           </button>
 
           <button
             onClick={() => onEditSubject(subject)}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors border border-white/5"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out"
             title="Edit Subject"
           >
-            <Edit2 className="w-4 h-4" />
+            <Edit2 size={16} strokeWidth={1.75} />
           </button>
 
           <button
-            onClick={() => onDeleteSubject(subject._id)}
-            className="p-2 rounded-xl text-slate-400 hover:text-danger-400 hover:bg-danger-500/10 transition-colors border border-white/5"
+            onClick={() => onDeleteSubject(subjectId)}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors duration-150 ease-out"
             title="Delete Subject"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 size={16} strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
       {/* Topic Count & Expand Toggle */}
-      <div className="flex items-center justify-between pt-2 border-t border-white/5 text-xs text-slate-400">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
+        <div className="flex items-center gap-2">
           <span>{topics.length} topics in syllabus</span>
           <span>•</span>
-          <span className="text-success-400 font-semibold">
+          <span className="text-emerald-700 font-semibold">
             {stats.completedTopics || 0} completed
           </span>
           {stats.dueCount > 0 && (
             <>
               <span>•</span>
-              <span className="text-cyan-400 font-semibold flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> {stats.dueCount} due for review
+              <span className="text-slate-900 font-semibold">
+                {stats.dueCount} due for review
               </span>
             </>
           )}
@@ -148,84 +140,87 @@ export default function SubjectCard({
 
         <button
           onClick={() => setExpanded(!expanded)}
-          className="text-xs text-slate-400 hover:text-white flex items-center gap-1 font-medium transition-colors"
+          className="text-xs text-slate-600 hover:text-slate-900 flex items-center gap-1 font-medium transition-colors duration-150 ease-out"
         >
           {expanded ? 'Collapse' : 'View Syllabus'}
-          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          {expanded ? <ChevronUp size={14} strokeWidth={1.75} /> : <ChevronDown size={14} strokeWidth={1.75} />}
         </button>
       </div>
 
-      {/* Expanded Topics List */}
+      {/* Expanded Topics List — Rule 4: One surface, separated with 1px dividers */}
       {expanded && (
-        <div className="pt-2 space-y-2 border-t border-white/5 animate-fade-in">
+        <div className="pt-1 border-t border-slate-100 divide-y divide-slate-100">
           {topics.length === 0 ? (
-            <p className="text-xs text-slate-500 text-center py-4">
+            <p className="text-xs text-slate-400 text-center py-3">
               No topics added yet. Click "+ Add Topic" above to populate your syllabus.
             </p>
           ) : (
-            topics.map((topic) => (
-              <div
-                key={topic._id}
-                className="p-3 rounded-xl bg-surface-light/40 border border-white/5 flex items-center justify-between gap-3 group hover:border-white/15 transition-all"
-              >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <button
-                    onClick={() =>
-                      onToggleTopicComplete(subject._id, topic._id, !topic.isCompleted)
-                    }
-                    className={`p-1 rounded-lg transition-colors ${
-                      topic.isCompleted
-                        ? 'text-success-400 hover:text-success-300'
-                        : 'text-slate-500 hover:text-slate-300'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                  </button>
-
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`text-xs font-semibold truncate ${
-                        topic.isCompleted ? 'line-through text-slate-500' : 'text-slate-200'
+            topics.map((topic) => {
+              const topicId = topic.id || topic._id;
+              return (
+                <div
+                  key={topicId}
+                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors duration-150 ease-out group px-1"
+                >
+                  <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                    <button
+                      onClick={() =>
+                        onToggleTopicComplete(subjectId, topicId, !topic.isCompleted)
+                      }
+                      className={`transition-colors duration-150 ease-out ${
+                        topic.isCompleted
+                          ? 'text-emerald-600'
+                          : 'text-slate-300 hover:text-slate-600'
                       }`}
                     >
-                      {topic.name}
-                    </p>
-                    {topic.notes && (
-                      <p className="text-2xs text-slate-500 truncate">{topic.notes}</p>
-                    )}
+                      <CheckCircle2 size={16} strokeWidth={1.75} />
+                    </button>
+
+                    <div className="flex-1 min-w-0">
+                      <p
+                        className={`text-xs font-medium truncate ${
+                          topic.isCompleted ? 'line-through text-slate-400' : 'text-slate-800'
+                        }`}
+                      >
+                        {topic.name}
+                      </p>
+                      {topic.notes && (
+                        <p className="text-2xs text-slate-400 truncate">{topic.notes}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span
+                      className={`text-2xs uppercase tracking-wider font-semibold ${
+                        DIFFICULTY_BADGES[topic.difficulty] || 'text-slate-400'
+                      }`}
+                    >
+                      {topic.difficulty}
+                    </span>
+
+                    <span
+                      className={`text-2xs font-semibold px-1.5 py-0.5 rounded border ${
+                        CONFIDENCE_BADGES[topic.confidence] || CONFIDENCE_BADGES.low
+                      }`}
+                    >
+                      {topic.confidence}
+                    </span>
+
+                    <button
+                      onClick={() => onDeleteTopic(subjectId, topicId)}
+                      className="p-1 rounded text-slate-400 hover:text-rose-600 transition-colors opacity-0 group-hover:opacity-100 duration-150 ease-out"
+                      title="Remove Topic"
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} />
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span
-                    className={`text-2xs uppercase tracking-wider font-semibold ${
-                      DIFFICULTY_BADGES[topic.difficulty] || 'text-slate-400'
-                    }`}
-                  >
-                    {topic.difficulty}
-                  </span>
-
-                  <span
-                    className={`text-2xs font-semibold px-2 py-0.5 rounded-full border ${
-                      CONFIDENCE_BADGES[topic.confidence] || CONFIDENCE_BADGES.low
-                    }`}
-                  >
-                    {topic.confidence}
-                  </span>
-
-                  <button
-                    onClick={() => onDeleteTopic(subject._id, topic._id)}
-                    className="p-1 rounded-lg text-slate-500 hover:text-danger-400 transition-colors opacity-0 group-hover:opacity-100"
-                    title="Remove Topic"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
-    </Card>
+    </div>
   );
 }

@@ -123,13 +123,13 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={task ? 'Edit Task' : 'Create New Task'}
+      title={task ? 'Edit Task' : 'Create Task'}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -138,32 +138,32 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
           label="Task Title *"
           name="title"
           required
-          placeholder="e.g., Study Java concurrency or College lectures"
+          placeholder="e.g. Study Java concurrency or College lectures"
           value={formData.title}
           onChange={handleChange}
         />
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-300">Description</label>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-semibold text-slate-700">Description</label>
           <textarea
             name="description"
             rows="2"
             placeholder="Add relevant notes, links, or expectations..."
             value={formData.description}
             onChange={handleChange}
-            className="w-full bg-primary-900/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+            className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
           />
         </div>
 
         {/* Category & Priority Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-medium text-slate-300">Category</label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-semibold text-slate-700">Category</label>
             <select
               name="category"
               value={formData.category}
               onChange={handleChange}
-              className="mt-1.5 w-full bg-primary-900/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
               <option value="study">Study / Learning</option>
               <option value="work">Work / Projects</option>
@@ -173,13 +173,13 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
             </select>
           </div>
 
-          <div>
-            <label className="text-sm font-medium text-slate-300">Priority</label>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-semibold text-slate-700">Priority</label>
             <select
               name="priority"
               value={formData.priority}
               onChange={handleChange}
-              className="mt-1.5 w-full bg-primary-900/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
               <option value="critical">Critical (Must do first)</option>
               <option value="high">High priority</option>
@@ -192,16 +192,16 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
         {/* Duration with presets */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-sm font-medium text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-accent-400" />
+            <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <Clock size={14} strokeWidth={1.75} className="text-slate-900" />
               Estimated Duration
             </label>
-            <span className="text-xs text-accent-300 font-semibold">
+            <span className="text-xs text-slate-600 font-medium">
               {formData.estimatedDuration} minutes
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap mb-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {DURATION_PRESETS.map((p) => (
               <button
                 key={p.label}
@@ -209,10 +209,10 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
                 onClick={() =>
                   setFormData((prev) => ({ ...prev, estimatedDuration: p.val }))
                 }
-                className={`px-2.5 py-1 text-xs rounded-lg border transition-colors ${
+                className={`px-2.5 py-1 text-xs rounded-md border transition-colors duration-150 ease-out ${
                   formData.estimatedDuration === p.val
-                    ? 'bg-accent-500/20 text-accent-300 border-accent-500/40 font-semibold'
-                    : 'bg-white/5 text-slate-400 border-white/5 hover:text-white'
+                    ? 'bg-slate-900 text-white border-slate-900 font-semibold'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
                 }`}
               >
                 {p.label}
@@ -233,16 +233,16 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
           />
         </div>
 
-        {/* Fixed Commitment Toggle (For College, Exams, Fixed Meetings) */}
-        <div className="p-4 rounded-xl bg-surface-light/40 border border-white/10 space-y-3">
+        {/* Fixed Commitment Toggle */}
+        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
-                <Lock className="w-4 h-4 text-amber-400" />
+              <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+                <Lock size={14} strokeWidth={1.75} className="text-slate-700" />
                 Fixed Commitment (Immovable)
               </span>
-              <p className="text-2xs text-slate-400">
-                Turn on for fixed events like College, Classes, or Work (e.g. 9:00 AM - 4:00 PM).
+              <p className="text-2xs text-slate-500">
+                Turn on for fixed events like College, Classes, or Work (e.g. 9:00 AM – 4:00 PM).
               </p>
             </div>
             <input
@@ -250,12 +250,12 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
               name="isFixed"
               checked={formData.isFixed}
               onChange={handleChange}
-              className="w-5 h-5 rounded text-accent-500 bg-primary-900 border-white/20 focus:ring-accent-500/50"
+              className="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-900"
             />
           </div>
 
           {formData.isFixed && (
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/5 animate-fade-in">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
               <Input
                 label="Start Time"
                 type="time"
@@ -285,8 +285,8 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
           onChange={handleChange}
         />
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/5">
-          <Button type="button" variant="ghost" onClick={onClose}>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" loading={loading}>
