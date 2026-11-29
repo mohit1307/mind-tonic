@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Sparkles, CheckCircle2, AlertCircle, FileText, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle2, AlertCircle, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Input from '../common/Input';
@@ -101,35 +101,34 @@ export default function OCRReviewModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 flex items-start gap-3">
-          <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <p className="font-semibold text-white">Automated OCR Extraction</p>
-            <p className="text-amber-200/80">
-              Mind Tonic parsed this bill automatically. Confirm or adjust the values below before recording to your budget.
-            </p>
-          </div>
+        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <p className="font-semibold text-slate-800">
+            Document: {document.title}
+          </p>
+          <p className="text-2xs text-slate-500">
+            Review the extracted values below before recording the expense into your ledger.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
-            label="Merchant / Title"
+            label="Expense Title / Payee"
+            type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
           />
 
           <Input
-            label="Total Amount (₹)"
+            label="Amount (₹)"
             type="number"
             step="0.01"
-            min="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             required
@@ -137,14 +136,12 @@ export default function OCRReviewModal({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Category
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-700">Category</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
               {EXPENSE_CATEGORIES.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -155,7 +152,7 @@ export default function OCRReviewModal({
           </div>
 
           <Input
-            label="Transaction Date"
+            label="Expense Date"
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
@@ -163,49 +160,69 @@ export default function OCRReviewModal({
           />
         </div>
 
-        {/* If College Fee Category, show fee-specific fields */}
         {category === 'college_fee' && (
-          <div className="p-3.5 rounded-xl bg-surface-light border border-white/10 grid grid-cols-2 gap-3 animate-fade-in">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3">
             <Input
-              label="Semester / Year"
-              placeholder="e.g. Semester 4"
+              label="Semester"
+              placeholder="e.g. 5th Sem"
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
             />
             <Input
               label="Challan / Receipt #"
-              placeholder="e.g. REC-8912"
+              placeholder="e.g. CH-2025-88"
               value={receiptNumber}
               onChange={(e) => setReceiptNumber(e.target.value)}
             />
           </div>
         )}
 
-        {/* Accordion for Raw Extracted OCR Text */}
-        <div className="border border-white/5 rounded-xl overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowRawText(!showRawText)}
-            className="w-full px-3.5 py-2.5 text-xs text-slate-400 hover:text-white flex items-center justify-between bg-primary-950/40"
-          >
-            <span className="flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-accent-400" /> View Raw OCR Extracted Text
-            </span>
-            {showRawText ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
-          {showRawText && (
-            <div className="p-3 bg-primary-950/70 border-t border-white/5 max-h-36 overflow-y-auto font-mono text-2xs text-slate-300 whitespace-pre-wrap">
-              {document.ocrText || 'No text content available.'}
-            </div>
-          )}
-        </div>
+        <Input
+          label="Notes / Description"
+          type="text"
+          placeholder="Verified from scanned receipt"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
+        {/* View Raw OCR text accordion */}
+        {document.ocrData?.rawText && (
+          <div className="border border-slate-200 rounded-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowRawText(!showRawText)}
+              className="w-full px-3 py-2 bg-slate-50 flex items-center justify-between text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out"
+            >
+              <span className="flex items-center gap-1.5">
+                <FileText size={14} strokeWidth={1.75} />
+                Raw OCR Text
+              </span>
+              {showRawText ? <ChevronUp size={14} strokeWidth={1.75} /> : <ChevronDown size={14} strokeWidth={1.75} />}
+            </button>
+            {showRawText && (
+              <div className="p-3 bg-white text-2xs font-mono text-slate-600 max-h-36 overflow-y-auto whitespace-pre-wrap border-t border-slate-200">
+                {document.ocrData.rawText}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            disabled={loading}
+          >
             Cancel
           </Button>
-          <Button type="submit" loading={loading} icon={CheckCircle2}>
-            Confirm & Save Expense
+          <Button
+            type="submit"
+            disabled={loading}
+            icon={CheckCircle2}
+          >
+            {loading ? 'Recording...' : 'Confirm & Save Expense'}
           </Button>
         </div>
       </form>

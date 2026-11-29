@@ -1,42 +1,42 @@
 import { Sparkles, Brain, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Card from '../common/Card';
 
 export default function AICoachCard({ summary }) {
   if (!summary) return null;
 
   return (
-    <Card className="p-5 bg-gradient-to-r from-accent-950/40 via-surface to-primary-950/60 border border-accent-500/30 shadow-lg relative overflow-hidden">
+    <div className="bg-white border border-slate-200 rounded-xl p-5">
       <div className="flex items-start gap-3.5">
-        <div className="w-10 h-10 rounded-2xl bg-accent-500/20 border border-accent-500/40 flex items-center justify-center text-accent-400 flex-shrink-0 shadow-glow-sm">
-          <Brain className="w-5 h-5" />
+        <div className="w-8 h-8 rounded-lg bg-[#0f172a] text-white flex items-center justify-center flex-shrink-0">
+          <Brain size={16} strokeWidth={1.75} />
         </div>
 
         <div className="space-y-1 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-accent-400" />
-              AI Daily Performance Briefing
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
+              <Sparkles size={14} strokeWidth={1.75} className="text-slate-700" />
+              Daily Performance Briefing
             </span>
-            <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-accent-500/20 text-accent-300">
-              Updated Live
+            <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+              Live
             </span>
           </div>
 
-          <p className="text-xs text-slate-300 leading-relaxed pt-0.5">
+          <p className="text-xs text-slate-600 leading-relaxed pt-0.5">
             {summary}
           </p>
 
-          <div className="pt-2 flex items-center gap-3">
+          <div className="pt-1.5">
             <Link
               to="/app/assistant"
-              className="text-2xs font-bold text-accent-400 hover:text-accent-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-medium text-slate-700 hover:text-slate-900 inline-flex items-center gap-1 transition-colors duration-150 ease-out"
             >
-              Discuss with AI Assistant <ArrowRight className="w-3 h-3" />
+              <span>Discuss with AI Assistant</span>
+              <ArrowRight size={12} strokeWidth={1.75} />
             </Link>
           </div>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

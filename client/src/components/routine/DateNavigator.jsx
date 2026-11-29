@@ -21,22 +21,22 @@ export default function DateNavigator({
   const dateValue = new Date(selectedDate).toISOString().split('T')[0];
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 sm:p-4 glass-card">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 bg-white border border-slate-200 rounded-xl">
       {/* Date display & quick picker */}
       <div className="flex items-center gap-3">
-        <div className="p-2.5 rounded-xl bg-accent-500/10 text-accent-400 border border-accent-500/20">
-          <CalendarIcon className="w-5 h-5" />
+        <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
+          <CalendarIcon size={16} strokeWidth={1.75} />
         </div>
         <div>
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
+          <h3 className="text-xs font-semibold text-slate-900 flex items-center gap-2">
             {formattedDate}
             {isToday && (
-              <span className="text-2xs font-bold px-2 py-0.5 rounded-full bg-accent-500/20 text-accent-300 border border-accent-500/30">
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                 Today
               </span>
             )}
           </h3>
-          <p className="text-2xs text-slate-400">Daily Routine Timetable</p>
+          <p className="text-[11px] text-slate-400">Daily Routine Timetable</p>
         </div>
       </div>
 
@@ -48,33 +48,33 @@ export default function DateNavigator({
           onChange={(e) => {
             if (e.target.value) onChangeDate(new Date(e.target.value));
           }}
-          className="bg-primary-950/60 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+          className="bg-[#f4f5f8] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:bg-white focus:border-slate-400 transition-colors duration-150 ease-out"
         />
 
         <div className="flex items-center gap-1">
           <button
             onClick={onPrev}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 border border-white/5 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors duration-150 ease-out"
             title="Previous Day"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft size={16} strokeWidth={1.75} />
           </button>
 
-          {!isToday && (
-            <button
-              onClick={onToday}
-              className="px-2.5 py-1 text-xs font-semibold rounded-xl text-accent-300 bg-accent-500/10 hover:bg-accent-500/20 border border-accent-500/30 transition-colors"
-            >
-              Today
-            </button>
-          )}
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={onToday}
+            disabled={isToday}
+          >
+            Today
+          </Button>
 
           <button
             onClick={onNext}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 border border-white/5 transition-colors"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors duration-150 ease-out"
             title="Next Day"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight size={16} strokeWidth={1.75} />
           </button>
         </div>
       </div>

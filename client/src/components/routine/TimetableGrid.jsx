@@ -1,6 +1,5 @@
 import { Clock, Lock, Coffee, Sparkles, CheckCircle2 } from 'lucide-react';
 import ScheduleBlockCard from './ScheduleBlockCard';
-import Card from '../common/Card';
 import Button from '../common/Button';
 import { formatDuration } from '../../utils/formatters';
 
@@ -14,17 +13,17 @@ export default function TimetableGrid({
 }) {
   if (blocks.length === 0) {
     return (
-      <div className="glass-card p-12 text-center space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-accent-500/10 border border-accent-500/20 flex items-center justify-center mx-auto text-accent-400 shadow-glow-sm">
-          <Sparkles className="w-8 h-8" />
+      <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto">
+          <Sparkles size={20} strokeWidth={1.75} />
         </div>
         <div className="space-y-1">
-          <h3 className="text-lg font-bold text-white">No Timetable Generated Yet</h3>
-          <p className="text-sm text-slate-400 max-w-md mx-auto">
+          <h3 className="text-sm font-semibold text-slate-900">No Timetable Generated Yet</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
             Mind Tonic can instantly organize your pending tasks, college hours, and breaks into an optimized timeline.
           </p>
         </div>
-        <Button onClick={onGenerate} loading={generating} icon={Sparkles} size="lg">
+        <Button onClick={onGenerate} loading={generating} icon={Sparkles} size="md">
           Generate Today's Routine
         </Button>
       </div>
@@ -53,35 +52,35 @@ export default function TimetableGrid({
     <div className="space-y-4">
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="p-3.5">
-          <span className="text-2xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-accent-400" /> Focus Time
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <Sparkles size={12} strokeWidth={1.75} className="text-slate-700" /> Focus Time
           </span>
-          <p className="text-lg font-bold text-white mt-1">{formatDuration(flexibleMins)}</p>
-        </Card>
+          <p className="text-lg font-bold text-slate-900 mt-1">{formatDuration(flexibleMins)}</p>
+        </div>
 
-        <Card className="p-3.5">
-          <span className="text-2xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <Lock className="w-3 h-3 text-amber-400" /> Fixed Hours
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <Lock size={12} strokeWidth={1.75} className="text-slate-700" /> Fixed Hours
           </span>
-          <p className="text-lg font-bold text-white mt-1">{formatDuration(fixedMins)}</p>
-        </Card>
+          <p className="text-lg font-bold text-slate-900 mt-1">{formatDuration(fixedMins)}</p>
+        </div>
 
-        <Card className="p-3.5">
-          <span className="text-2xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <Coffee className="w-3 h-3 text-cyan-400" /> Rest Breaks
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <Coffee size={12} strokeWidth={1.75} className="text-slate-700" /> Rest Breaks
           </span>
-          <p className="text-lg font-bold text-white mt-1">{formatDuration(breakMins)}</p>
-        </Card>
+          <p className="text-lg font-bold text-slate-900 mt-1">{formatDuration(breakMins)}</p>
+        </div>
 
-        <Card className="p-3.5">
-          <span className="text-2xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-success-400" /> Completed
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <CheckCircle2 size={12} strokeWidth={1.75} className="text-slate-700" /> Completed
           </span>
-          <p className="text-lg font-bold text-white mt-1">
+          <p className="text-lg font-bold text-slate-900 mt-1">
             {completedCount} / {blocks.filter((b) => b.type !== 'sleep').length}
           </p>
-        </Card>
+        </div>
       </div>
 
       {/* Sequential Timeline Blocks */}

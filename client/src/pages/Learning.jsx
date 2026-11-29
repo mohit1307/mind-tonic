@@ -95,14 +95,14 @@ export default function Learning() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
             Learning & Spaced Repetition
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
             Track course syllabi, measure study hours with a focus stopwatch, and retain concepts with the SM-2 algorithm.
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function Learning() {
       <LearningStats stats={stats} />
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+      <div className="flex items-center gap-1 border-b border-slate-200 pb-2">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -146,19 +146,21 @@ export default function Learning() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`
-                px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all
+                px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors duration-150 ease-out
                 ${
                   isActive
-                    ? 'bg-accent-500/20 text-accent-300 border border-accent-500/40 shadow-glow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                    ? 'bg-[#0f172a] text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }
               `}
             >
-              <Icon className="w-4 h-4" />
-              {tab.label}
+              <Icon size={14} strokeWidth={1.75} />
+              <span>{tab.label}</span>
 
               {badgeVal !== null && badgeVal > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-2xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
+                  isActive ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-800'
+                }`}>
                   {badgeVal}
                 </span>
               )}
@@ -169,7 +171,7 @@ export default function Learning() {
 
       {/* Error Banner */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm">
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
           {error}
         </div>
       )}

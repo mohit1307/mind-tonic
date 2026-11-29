@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, Eye, EyeOff, Brain, Sparkles, AlertCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Brain, AlertCircle, ArrowRight } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
@@ -63,40 +63,36 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-primary-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Background glow effects */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-accent-500/15 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-80 h-80 bg-secondary-500/10 rounded-full blur-[120px] pointer-events-none" />
-
+    <div className="min-h-screen bg-[#f4f5f8] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       {/* Header / Brand */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center">
-        <Link to="/" className="inline-flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-accent-500 to-secondary-500 flex items-center justify-center shadow-glow-sm">
-            <Brain className="w-6 h-6 text-white" />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+        <Link to="/" className="inline-flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#0f172a] flex items-center justify-center text-white">
+            <Brain size={20} strokeWidth={1.75} />
           </div>
-          <span className="text-2xl font-bold text-white">
-            Mind <span className="gradient-text">Tonic</span>
+          <span className="text-xl font-bold text-slate-900 tracking-tight">
+            Mind Tonic
           </span>
         </Link>
-        <h2 className="mt-6 text-2xl font-bold text-slate-100">
+        <h2 className="mt-5 text-xl font-bold text-slate-900 tracking-tight">
           Create your account
         </h2>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           Start your personalized productivity journey in seconds
         </p>
       </div>
 
       {/* Form Card */}
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
-        <div className="glass-card p-8 sm:p-10 shadow-2xl border border-white/10">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
+        <div className="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm space-y-4">
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-400 text-sm flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+              <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             <Input
               label="Full Name"
               type="text"
@@ -120,8 +116,10 @@ export default function Register() {
             />
 
             <div>
-              <label className="text-sm font-medium text-slate-300">Password</label>
-              <div className="relative mt-1.5">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-slate-700">Password</label>
+              </div>
+              <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   name="password"
@@ -134,16 +132,18 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors duration-150 ease-out"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff size={16} strokeWidth={1.75} /> : <Eye size={16} strokeWidth={1.75} />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="text-sm font-medium text-slate-300">Confirm Password</label>
-              <div className="relative mt-1.5">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold text-slate-700">Confirm Password</label>
+              </div>
+              <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   name="confirmPassword"
@@ -158,20 +158,17 @@ export default function Register() {
 
             <Button
               type="submit"
-              size="lg"
-              loading={loading}
-              className="w-full mt-4"
-              icon={Sparkles}
-              iconRight={ArrowRight}
+              disabled={loading}
+              className="w-full mt-2"
             >
-              Get Started Free
+              {loading ? 'Creating Account...' : 'Get Started'}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-400">
+          <div className="pt-3 border-t border-slate-100 text-center">
+            <p className="text-xs text-slate-500">
               Already have an account?{' '}
-              <Link to="/login" className="text-accent-400 hover:text-accent-300 font-medium">
+              <Link to="/login" className="text-slate-900 hover:underline font-semibold">
                 Sign in
               </Link>
             </p>

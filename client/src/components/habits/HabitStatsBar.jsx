@@ -4,7 +4,6 @@ import {
   Flame,
   TrendingUp,
 } from 'lucide-react';
-import Card from '../common/Card';
 
 export default function HabitStatsBar({ stats }) {
   if (!stats) return null;
@@ -12,58 +11,49 @@ export default function HabitStatsBar({ stats }) {
   const items = [
     {
       title: 'Active Habits',
-      value: stats.totalHabits,
+      value: stats.totalHabits || 0,
       sub: 'Tracked daily',
       icon: Target,
-      color: 'text-secondary-400',
-      bg: 'bg-secondary-500/10',
     },
     {
       title: "Today's Check-ins",
-      value: `${stats.todayCompleted} / ${stats.totalHabits}`,
-      sub: `${stats.todayRate}% completed`,
+      value: `${stats.todayCompleted || 0} / ${stats.totalHabits || 0}`,
+      sub: `${stats.todayRate || 0}% completed`,
       icon: CheckCircle2,
-      color: 'text-success-400',
-      bg: 'bg-success-500/10',
     },
     {
       title: 'Best Active Streak',
-      value: `${stats.bestStreak} Days`,
-      sub: stats.bestStreak > 0 ? 'Consistency high' : 'Start your streak',
+      value: `${stats.bestStreak || 0} Days`,
+      sub: (stats.bestStreak || 0) > 0 ? 'Consistency high' : 'Start streak',
       icon: Flame,
-      color: 'text-warning-400',
-      bg: 'bg-warning-500/10',
     },
     {
-      title: 'Daily Completion Rate',
-      value: `${stats.todayRate}%`,
+      title: 'Completion Rate',
+      value: `${stats.todayRate || 0}%`,
       sub: '7-day momentum',
       icon: TrendingUp,
-      color: 'text-accent-400',
-      bg: 'bg-accent-500/10',
     },
   ];
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      {items.map((item) => (
-        <Card key={item.title} className="p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs sm:text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              {item.title}
-            </span>
-            <div className={`p-2 rounded-xl ${item.bg} ${item.color}`}>
-              <item.icon className="w-4 h-4" />
+      {items.map((item) => {
+        const IconComponent = item.icon;
+        return (
+          <div key={item.title} className="bg-white border border-slate-200 rounded-xl p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500">{item.title}</span>
+              <div className="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center">
+                <IconComponent size={14} strokeWidth={1.75} />
+              </div>
+            </div>
+            <div className="mt-2">
+              <span className="text-xl font-bold text-slate-900 tracking-tight">{item.value}</span>
+              <span className="text-xs text-slate-400 ml-2">{item.sub}</span>
             </div>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold text-white">
-              {item.value}
-            </span>
-          </div>
-          <p className="mt-1 text-2xs text-slate-500 truncate">{item.sub}</p>
-        </Card>
-      ))}
+        );
+      })}
     </div>
   );
 }

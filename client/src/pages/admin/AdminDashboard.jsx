@@ -4,14 +4,14 @@ import {
   Users,
   CheckCircle2,
   Calendar,
-  Star,
-  ArrowRight,
-  TrendingUp,
-  ChevronDown,
   Check,
-  Zap,
+  ChevronRight,
+  TrendingUp,
   Receipt,
-  RotateCcw,
+  FileText,
+  Clock,
+  Shield,
+  Activity,
 } from 'lucide-react';
 import adminService from '../../services/adminService';
 
@@ -43,53 +43,52 @@ export default function AdminDashboard() {
         name: 'Rohan Kumar',
         initials: 'RK',
         time: '2 min ago',
-        color: 'bg-blue-600',
-        active: true,
+        role: 'Student',
+        status: 'Active',
       },
       {
         id: 'u-2',
         name: 'Sneha Patel',
         initials: 'SP',
         time: '5 min ago',
-        color: 'bg-purple-600',
-        active: true,
+        role: 'Student',
+        status: 'Active',
       },
       {
         id: 'u-3',
         name: 'Aman Kapoor',
         initials: 'AK',
         time: '8 min ago',
-        color: 'bg-slate-700',
-        active: true,
+        role: 'Student',
+        status: 'Active',
       },
     ],
     activityLogs: [
       {
         id: 1,
         title: 'New user registered',
+        description: 'Rohan Kumar joined via Supabase Auth',
         time: '2 min ago',
-        icon: CheckCircle2,
-        color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+        icon: Users,
       },
       {
         id: 2,
         title: 'Schedule created',
+        description: 'Conflict-free routine generated for Sneha Patel',
         time: '5 min ago',
         icon: Calendar,
-        color: 'bg-purple-500/15 text-purple-400 border-purple-500/25',
       },
       {
         id: 3,
         title: 'Expense added',
+        description: 'Semester lab receipt processed with OCR',
         time: '8 min ago',
         icon: Receipt,
-        color: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
       },
     ],
   });
 
   const [dateRange, setDateRange] = useState('Last 30 Days');
-  const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
   const [hoveredGrowthIndex, setHoveredGrowthIndex] = useState(6);
 
   useEffect(() => {
@@ -98,17 +97,11 @@ export default function AdminDashboard() {
         const res = await adminService.getOverview();
         if (res) {
           const logIconMap = {
-            user: CheckCircle2,
+            user: Users,
             calendar: Calendar,
             expense: Receipt,
-            ai: Zap,
+            ai: Activity,
             system: CheckCircle2,
-          };
-          const logColorMap = {
-            emerald: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
-            purple: 'bg-purple-500/15 text-purple-400 border-purple-500/25',
-            amber: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
-            blue: 'bg-blue-500/15 text-blue-400 border-blue-500/25',
           };
 
           setData((prev) => ({
@@ -120,533 +113,371 @@ export default function AdminDashboard() {
               ? res.recentUsers.map((u, i) => ({
                   ...u,
                   time: u.joinedAt || `${(i + 1) * 3} min ago`,
-                  active: true,
+                  status: u.status === 'suspended' ? 'Suspended' : 'Active',
                 }))
               : prev.recentUsers,
             activityLogs: res.activityLogs
               ? res.activityLogs.map((l) => ({
                   id: l.id,
                   title: l.title,
+                  description: l.description || '',
                   time: l.time,
-                  icon: logIconMap[l.iconType] || CheckCircle2,
-                  color: logColorMap[l.color] || logColorMap.purple,
+                  icon: logIconMap[l.iconType] || Activity,
                 }))
               : prev.activityLogs,
           }));
         }
       } catch (err) {
-        console.warn('Admin overview fallback active:', err.message);
+        console.warn('Admin overview fallback:', err.message);
       }
     }
     fetchOverview();
   }, []);
 
   return (
-    <div className="space-y-6 max-w-[1400px] mx-auto pb-10 select-none animate-fade-in">
-      {/* ── TOP TITLE & CONTROLS ROW ─────────────────────────────────────── */}
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+      {/* ── SECTION 1: HEADER & CONTROLS ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             Admin Dashboard
           </h1>
-          <div className="h-0.5 w-12 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full mt-1.5 shadow-[0_0_10px_rgba(147,51,234,0.5)]" />
+          <p className="text-xs text-slate-500 mt-1">
+            Platform metrics, student growth, and real-time operational logs
+          </p>
         </div>
 
-        {/* Date Range Dropdown Pill */}
-        <div className="relative">
-          <button
-            onClick={() => setDateDropdownOpen(!dateDropdownOpen)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#10172B] border border-white/[0.08] hover:border-purple-500/40 text-xs font-semibold text-slate-200 shadow-sm transition-all"
-          >
-            <Calendar className="w-3.5 h-3.5 text-purple-400" />
-            <span>{dateRange}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-          </button>
-
-          {dateDropdownOpen && (
-            <div
-              onMouseLeave={() => setDateDropdownOpen(false)}
-              className="absolute right-0 mt-2 w-44 rounded-2xl bg-[#10172B] border border-white/10 p-1.5 shadow-2xl z-50 animate-slide-up"
+        <div className="flex items-center gap-2">
+          {['Last 7 Days', 'Last 30 Days', 'All Time'].map((range) => (
+            <button
+              key={range}
+              onClick={() => setDateRange(range)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ease-out border ${
+                dateRange === range
+                  ? 'bg-[#0f172a] text-white border-[#0f172a]'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
             >
-              {['Last 7 Days', 'Last 30 Days', 'Last 90 Days', 'All Time'].map((r) => (
-                <button
-                  key={r}
-                  onClick={() => {
-                    setDateRange(r);
-                    setDateDropdownOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 text-xs font-medium rounded-xl transition-colors ${
-                    dateRange === r
-                      ? 'bg-purple-600/20 text-purple-300 font-bold'
-                      : 'text-slate-300 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          )}
+              {range}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* ── ROW 1: 4 METRIC CARDS ─────────────────────────────────────────── */}
+      {/* ── SECTION 2: 4 METRICS ROW (Rule 4: One surface per section, Rule 5: 2-4px label/value) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Users */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-purple-500/40 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-400 border border-purple-500/20 shadow-[0_0_15px_rgba(147,51,234,0.25)]">
-              <Users className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              {data.metrics.totalUsers.change}
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {data.metrics.totalUsers.value}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              Total Users
+        {/* Metric 1: Total Users */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Total Users</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <Users size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-purple-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 16 Q 25 18, 50 10 T 100 4" />
-              <path d="M0 16 Q 25 18, 50 10 T 100 4 L 100 20 L 0 20 Z" className="fill-purple-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">{data.metrics.totalUsers.value}</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">{data.metrics.totalUsers.change}</span>
           </div>
         </div>
 
-        {/* Card 2: Total Tasks */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-emerald-500/40 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              {data.metrics.totalTasks.change}
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {data.metrics.totalTasks.value}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              Total Tasks
+        {/* Metric 2: Total Tasks */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Total Tasks</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <CheckCircle2 size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-emerald-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 14 Q 30 16, 55 8 T 100 2" />
-              <path d="M0 14 Q 30 16, 55 8 T 100 2 L 100 20 L 0 20 Z" className="fill-emerald-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">{data.metrics.totalTasks.value}</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">{data.metrics.totalTasks.change}</span>
           </div>
         </div>
 
-        {/* Card 3: Active Schedules */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-sky-500/40 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/20 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              {data.metrics.activeSchedules.change}
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {data.metrics.activeSchedules.value}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              Active Schedules
+        {/* Metric 3: Active Schedules */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Active Schedules</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <Calendar size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-sky-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 16 Q 35 14, 60 7 T 100 3" />
-              <path d="M0 16 Q 35 14, 60 7 T 100 3 L 100 20 L 0 20 Z" className="fill-sky-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">{data.metrics.activeSchedules.value}</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">{data.metrics.activeSchedules.change}</span>
           </div>
         </div>
 
-        {/* Card 4: System Uptime */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-amber-500/40 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.25)]">
-              <Star className="w-5 h-5 fill-amber-400" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              {data.metrics.systemUptime.change}
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {data.metrics.systemUptime.value}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              System Uptime
+        {/* Metric 4: System Uptime */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">System Uptime</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <Activity size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-amber-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 17 Q 30 15, 60 8 T 100 3" />
-              <path d="M0 17 Q 30 15, 60 8 T 100 3 L 100 20 L 0 20 Z" className="fill-amber-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">{data.metrics.systemUptime.value}</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">{data.metrics.systemUptime.change}</span>
           </div>
         </div>
       </div>
 
-      {/* ── ROW 2: USER GROWTH & TOP FEATURES ─────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Column 1: User Growth Line Chart (7 cols ~60%) */}
-        <div className="lg:col-span-7 p-6 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+      {/* ── SECTION 3: CHARTS ROW (Rule 4: One surface per section) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* User Growth Line Chart (7 cols) */}
+        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-purple-500/15 text-purple-400">
-                  <Users className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  User Growth
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <TrendingUp size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">User Growth</h2>
               </div>
               <Link
                 to="/admin/users"
-                className="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
               >
-                View Details <ArrowRight className="w-3.5 h-3.5" />
+                <span>View Details</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </Link>
             </div>
 
-            {/* Spline Area Chart */}
-            <div className="relative pt-2 pb-2">
-              {/* Y-axis Labels & Grid Lines */}
-              <div className="space-y-6 text-[10px] text-slate-500 font-mono">
-                {['3K', '2K', '1K', '0'].map((val) => (
-                  <div key={val} className="flex items-center gap-3">
-                    <span className="w-5 text-right">{val}</span>
-                    <div className="flex-1 border-b border-white/[0.05]" />
-                  </div>
-                ))}
-              </div>
-
-              {/* Area SVG Overlay */}
-              <div className="absolute inset-x-8 top-3 bottom-8 pointer-events-none">
-                <svg viewBox="0 0 600 120" className="w-full h-full overflow-visible" preserveAspectRatio="none">
-                  <defs>
-                    <linearGradient id="userGrowthGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#9333ea" stopOpacity="0.4" />
-                      <stop offset="60%" stopColor="#7c3aed" stopOpacity="0.1" />
-                      <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Gradient Area Fill */}
-                  <path
-                    d="M 20 80 Q 90 70, 115 65 T 205 55 T 300 48 T 400 38 T 495 28 T 580 15 L 580 120 L 20 120 Z"
-                    fill="url(#userGrowthGrad)"
-                  />
-
-                  {/* Spline Stroke Line */}
-                  <path
-                    d="M 20 80 Q 90 70, 115 65 T 205 55 T 300 48 T 400 38 T 495 28 T 580 15"
-                    fill="none"
-                    stroke="#a855f7"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    className="drop-shadow-[0_0_12px_rgba(168,85,247,0.7)]"
-                  />
-
-                  {/* Nodes along the curve */}
-                  {[
-                    { cx: 20, cy: 80 },
-                    { cx: 115, cy: 65 },
-                    { cx: 205, cy: 55 },
-                    { cx: 300, cy: 48 },
-                    { cx: 400, cy: 38 },
-                    { cx: 495, cy: 28 },
-                  ].map((node, i) => (
-                    <circle
-                      key={i}
-                      cx={node.cx}
-                      cy={node.cy}
-                      r="4"
-                      fill="#c084fc"
-                      stroke="#10172B"
-                      strokeWidth="2"
+            {/* Clean Monochromatic SVG Line Chart (Rule 1: No glows/gradients) */}
+            <div className="pt-6 pb-2">
+              <div className="h-44 w-full relative">
+                <svg viewBox="0 0 700 200" className="w-full h-full overflow-visible">
+                  {/* Grid Lines */}
+                  {[0, 50, 100, 150].map((y) => (
+                    <line
+                      key={y}
+                      x1="0"
+                      y1={y}
+                      x2="700"
+                      y2={y}
+                      stroke="#f1f5f9"
+                      strokeWidth="1"
                     />
                   ))}
 
-                  {/* Highlighted Peak Node at Nov 29 */}
-                  <circle
-                    cx="580"
-                    cy="15"
-                    r="8"
-                    fill="#a855f7"
-                    opacity="0.3"
-                    className="animate-pulse"
-                  />
-                  <circle
-                    cx="580"
-                    cy="15"
-                    r="5"
-                    fill="#ffffff"
-                    stroke="#9333ea"
+                  {/* Clean Solid Line (Single dark accent: #0f172a) */}
+                  <polyline
+                    fill="none"
+                    stroke="#0f172a"
                     strokeWidth="2.5"
-                    className="shadow-[0_0_15px_#ffffff]"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    points="30,160 135,130 240,95 345,85 450,65 555,45 660,25"
                   />
+
+                  {/* Data Points */}
+                  {[
+                    { x: 30, y: 160 },
+                    { x: 135, y: 130 },
+                    { x: 240, y: 95 },
+                    { x: 345, y: 85 },
+                    { x: 450, y: 65 },
+                    { x: 555, y: 45 },
+                    { x: 660, y: 25 },
+                  ].map((pt, i) => (
+                    <circle
+                      key={i}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={hoveredGrowthIndex === i ? '5' : '3.5'}
+                      fill="#ffffff"
+                      stroke="#0f172a"
+                      strokeWidth="2"
+                      className="cursor-pointer transition-all duration-150 ease-out"
+                      onMouseEnter={() => setHoveredGrowthIndex(i)}
+                    />
+                  ))}
                 </svg>
               </div>
 
-              {/* X-axis Date Labels */}
-              <div className="flex items-center justify-between pl-8 pr-1 mt-3 text-[11px] font-semibold text-slate-400">
-                {data.userGrowth.map((item, index) => (
+              {/* Dates Row */}
+              <div className="flex justify-between text-[11px] text-slate-400 mt-2 px-1 font-medium">
+                {data.userGrowth.map((g, i) => (
                   <span
-                    key={item.date}
-                    onMouseEnter={() => setHoveredGrowthIndex(index)}
-                    className={`cursor-pointer transition-colors ${
-                      hoveredGrowthIndex === index ? 'text-purple-300 font-bold' : ''
-                    }`}
+                    key={g.date}
+                    className={hoveredGrowthIndex === i ? 'text-slate-900 font-semibold' : ''}
                   >
-                    {item.date}
+                    {g.date}
                   </span>
                 ))}
               </div>
             </div>
           </div>
+
+          <div className="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100 mt-2">
+            <span>Peak Day: Nov 29 (2,980 registered)</span>
+            <span className="font-medium text-slate-900">Total: 2,542 verified</span>
+          </div>
         </div>
 
-        {/* Column 2: Top Features Radial Donut Ring (5 cols ~40%) */}
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+        {/* Top Features Breakdown (5 cols) */}
+        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="p-1.5 rounded-lg bg-purple-500/15 text-purple-400">
-                <Star className="w-4 h-4 fill-purple-400" />
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Activity size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Top Feature Usage</h2>
               </div>
-              <h3 className="text-sm font-bold text-white tracking-wide">
-                Top Features
-              </h3>
+              <span className="text-xs text-slate-400">Weekly Engagement</span>
             </div>
 
-            {/* Donut Ring & Legend Layout */}
-            <div className="flex items-center justify-between gap-6 py-4 px-2">
-              {/* Circular SVG Donut Ring */}
-              <div className="relative w-36 h-36 flex items-center justify-center flex-shrink-0">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  {/* Background Track */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#1e293b"
-                    strokeWidth="11"
-                    fill="transparent"
+            {/* Progress Bars (Rule 4: One surface, clean spacing) */}
+            <div className="py-6 space-y-4">
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="font-medium text-slate-800">Routine & Timetable</span>
+                  <span className="font-semibold text-slate-900">{data.topFeatures.timetable}%</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    style={{ width: `${data.topFeatures.timetable}%` }}
+                    className="h-full bg-[#0f172a] rounded-full"
                   />
-
-                  {/* Arc 1: Timetable 72% (Purple) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#9333ea"
-                    strokeWidth="11"
-                    strokeDasharray="238.76"
-                    strokeDashoffset="66.85"
-                    strokeLinecap="round"
-                    fill="transparent"
-                    className="drop-shadow-[0_0_10px_rgba(147,51,234,0.6)]"
-                  />
-
-                  {/* Arc 2: Tasks 18% (Cyan) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#06b6d4"
-                    strokeWidth="11"
-                    strokeDasharray="238.76"
-                    strokeDashoffset="195.78"
-                    strokeLinecap="round"
-                    fill="transparent"
-                    transform="rotate(259.2 50 50)"
-                  />
-
-                  {/* Arc 3: Habits 10% (Emerald) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    stroke="#10b981"
-                    strokeWidth="11"
-                    strokeDasharray="238.76"
-                    strokeDashoffset="214.88"
-                    strokeLinecap="round"
-                    fill="transparent"
-                    transform="rotate(324 50 50)"
-                  />
-                </svg>
-
-                {/* Center Percentage Display */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-2xl font-extrabold text-white tracking-tight">
-                    {data.topFeatures.timetable}%
-                  </span>
                 </div>
               </div>
 
-              {/* Legend with percentages */}
-              <div className="flex-1 space-y-3.5 pr-2">
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]" />
-                    <span className="font-semibold text-slate-200">Timetable</span>
-                  </div>
-                  <span className="font-bold text-white">{data.topFeatures.timetable}%</span>
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="font-medium text-slate-800">Tasks Management</span>
+                  <span className="font-semibold text-slate-900">{data.topFeatures.tasks}%</span>
                 </div>
-
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
-                    <span className="font-semibold text-slate-200">Tasks</span>
-                  </div>
-                  <span className="font-bold text-white">{data.topFeatures.tasks}%</span>
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    style={{ width: `${data.topFeatures.tasks}%` }}
+                    className="h-full bg-slate-600 rounded-full"
+                  />
                 </div>
+              </div>
 
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                    <span className="font-semibold text-slate-200">Habits</span>
-                  </div>
-                  <span className="font-bold text-white">{data.topFeatures.habits}%</span>
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="font-medium text-slate-800">Habit Consistency Tracker</span>
+                  <span className="font-semibold text-slate-900">{data.topFeatures.habits}%</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    style={{ width: `${data.topFeatures.habits}%` }}
+                    className="h-full bg-slate-400 rounded-full"
+                  />
                 </div>
               </div>
             </div>
           </div>
+
+          <div className="text-[11px] text-slate-400 pt-3 border-t border-slate-100 mt-2">
+            Calculated from 14,200 student interaction events this week.
+          </div>
         </div>
       </div>
 
-      {/* ── ROW 3: RECENT USERS & ACTIVITY LOGS ────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Column 1: Recent Users (6 cols) */}
-        <div className="lg:col-span-6 p-6 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+      {/* ── SECTION 4: RECENT USERS & ACTIVITY LOGS (Rule 4: No cards inside cards, 1px dividers) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Users List */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-blue-500/15 text-blue-400">
-                  <Users className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  Recent Users
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Users size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Recent Users</h2>
               </div>
               <Link
                 to="/admin/users"
-                className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
               >
-                View All <ArrowRight className="w-3.5 h-3.5" />
+                <span>View All</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </Link>
             </div>
 
-            <div className="space-y-3.5 pt-1">
-              {data.recentUsers.map((user) => (
+            {/* List with 1px dividers (Rule 4: No cards inside cards) */}
+            <div className="divide-y divide-slate-100">
+              {data.recentUsers.map((u) => (
                 <div
-                  key={user.id}
-                  className="flex items-center justify-between p-2 rounded-xl hover:bg-white/[0.03] transition-colors"
+                  key={u.id}
+                  className="py-3 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full ${user.color} flex items-center justify-center text-white font-bold text-xs shadow-sm`}>
-                      {user.initials}
+                    <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-medium flex-shrink-0">
+                      {u.initials}
                     </div>
-                    <span className="text-xs font-semibold text-slate-200">
-                      {user.name}
-                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900">{u.name}</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">{u.time}</p>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium text-slate-400">
-                      {user.time}
-                    </span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                  </div>
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded border bg-emerald-50 text-emerald-700 border-emerald-200">
+                    {u.status}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/[0.04] mt-2">
+          <div className="pt-3 border-t border-slate-100 mt-2">
             <Link
               to="/admin/users"
-              className="text-xs text-slate-400 hover:text-white flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] transition-colors"
+              className="text-xs text-slate-500 hover:text-slate-900 flex items-center justify-center gap-1 transition-colors duration-150 ease-out"
             >
-              Manage all registered user accounts →
+              <span>Manage all registered users</span>
+              <ChevronRight size={14} strokeWidth={1.75} />
             </Link>
           </div>
         </div>
 
-        {/* Column 2: Activity Logs (6 cols) */}
-        <div className="lg:col-span-6 p-6 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+        {/* Activity Logs Feed */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400">
-                  <Zap className="w-4 h-4 text-amber-400" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  Activity Logs
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <FileText size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Activity Logs</h2>
               </div>
               <Link
                 to="/admin/logs"
-                className="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
               >
-                View All <ArrowRight className="w-3.5 h-3.5" />
+                <span>View All</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </Link>
             </div>
 
-            <div className="space-y-3.5 pt-1">
+            {/* List with 1px dividers (Rule 4: No cards inside cards) */}
+            <div className="divide-y divide-slate-100">
               {data.activityLogs.map((log) => {
-                const IconComponent = log.icon || CheckCircle2;
+                const IconComponent = log.icon;
                 return (
                   <div
                     key={log.id}
-                    className="flex items-center justify-between p-2 rounded-xl hover:bg-white/[0.03] transition-colors"
+                    className="py-3 flex items-start gap-3"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-xl border ${log.color} flex-shrink-0`}>
-                        <IconComponent className="w-4 h-4" />
-                      </div>
-                      <span className="text-xs font-semibold text-slate-200">
-                        {log.title}
-                      </span>
+                    <div className="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <IconComponent size={14} strokeWidth={1.75} />
                     </div>
-
-                    <span className="text-[11px] font-medium text-slate-400">
-                      {log.time}
-                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-slate-900 truncate">{log.title}</p>
+                        <span className="text-[10px] text-slate-400 flex-shrink-0">{log.time}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{log.description}</p>
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/[0.04] mt-2">
+          <div className="pt-3 border-t border-slate-100 mt-2">
             <Link
               to="/admin/logs"
-              className="text-xs text-slate-400 hover:text-white flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] transition-colors"
+              className="text-xs text-slate-500 hover:text-slate-900 flex items-center justify-center gap-1 transition-colors duration-150 ease-out"
             >
-              View detailed audit trail & database events →
+              <span>Export audit trail logs</span>
+              <ChevronRight size={14} strokeWidth={1.75} />
             </Link>
           </div>
         </div>

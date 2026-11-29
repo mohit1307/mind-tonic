@@ -1,23 +1,22 @@
-import { Flame, Target } from 'lucide-react';
-import Card from '../common/Card';
+import { Flame } from 'lucide-react';
 
 export default function HabitMatrixCard({ habits = [] }) {
   if (habits.length === 0) {
     return (
-      <Card className="p-6 text-center text-slate-500 text-xs">
-        No active habits tracked yet. Create habits in the Habit Tracker tab to monitor consistency.
-      </Card>
+      <div className="bg-white border border-slate-200 rounded-xl p-6 text-center text-slate-400 text-xs">
+        No active habits tracked yet.
+      </div>
     );
   }
 
   return (
-    <Card className="p-5 space-y-4">
+    <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-          <Flame className="w-4 h-4 text-amber-400" />
+        <h4 className="text-xs font-semibold text-slate-900 tracking-tight flex items-center gap-1.5">
+          <Flame size={16} strokeWidth={1.75} className="text-slate-700" />
           Habit Streak Consistency
         </h4>
-        <span className="text-2xs text-slate-400 font-medium">
+        <span className="text-[11px] text-slate-400 font-medium">
           {habits.length} habits tracked
         </span>
       </div>
@@ -32,23 +31,23 @@ export default function HabitMatrixCard({ habits = [] }) {
           return (
             <div
               key={id}
-              className="p-3.5 rounded-xl bg-surface-light/50 border border-white/5 flex items-center justify-between gap-3"
+              className="p-3 rounded-lg bg-[#f4f5f8] border border-slate-200 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <span className="text-2xs font-semibold uppercase text-slate-500 block truncate">
+                <span className="text-[10px] font-medium uppercase text-slate-400 block truncate">
                   {category}
                 </span>
-                <h5 className="text-xs font-bold text-white truncate">{name}</h5>
+                <h5 className="text-xs font-semibold text-slate-900 truncate">{name}</h5>
               </div>
 
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex-shrink-0">
-                <Flame className="w-3.5 h-3.5 fill-current" />
-                <span className="text-xs font-extrabold">{streak}d</span>
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-800 flex-shrink-0 text-xs font-semibold">
+                <Flame size={12} strokeWidth={1.75} />
+                <span>{streak}d</span>
               </div>
             </div>
           );
         })}
       </div>
-    </Card>
+    </div>
   );
 }

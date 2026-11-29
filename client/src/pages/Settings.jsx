@@ -2,18 +2,15 @@ import { useState } from 'react';
 import {
   User,
   Clock,
-  Bell,
   Shield,
   Save,
   CheckCircle2,
   AlertCircle,
   Moon,
-  Sparkles,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
-import Card, { CardHeader, CardTitle } from '../components/common/Card';
 
 export default function Settings() {
   const { user, updateProfile, changePassword } = useAuth();
@@ -71,7 +68,7 @@ export default function Settings() {
           notificationsEnabled: profileForm.notificationsEnabled,
         },
       });
-      setProfileSuccess('Settings and routine preferences updated successfully!');
+      setProfileSuccess('Settings and routine preferences updated successfully.');
       setTimeout(() => setProfileSuccess(''), 4000);
     } catch (err) {
       setProfileError(err.message || 'Failed to update preferences');
@@ -108,7 +105,7 @@ export default function Settings() {
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
-      setPasswordSuccess('Password changed successfully!');
+      setPasswordSuccess('Password changed successfully.');
       setPasswordForm({
         currentPassword: '',
         newPassword: '',
@@ -123,49 +120,51 @@ export default function Settings() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+    <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white">Account & Routine Settings</h2>
-        <p className="text-sm text-slate-400 mt-1">
+        <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+          Account & Routine Settings
+        </h2>
+        <p className="text-xs text-slate-500 mt-1">
           Configure your personal working hours, sleep windows, and security preferences.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-white/5 pb-2">
+      <div className="flex gap-1.5 border-b border-slate-200 pb-2">
         <button
           onClick={() => setActiveTab('routine')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 ease-out ${
             activeTab === 'routine'
-              ? 'bg-accent-500/20 text-accent-300 border border-accent-500/30'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#0f172a] text-white'
+              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
           }`}
         >
-          <Clock className="w-4 h-4" />
+          <Clock size={14} strokeWidth={1.75} />
           Routine & Work Hours
         </button>
 
         <button
           onClick={() => setActiveTab('profile')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 ease-out ${
             activeTab === 'profile'
-              ? 'bg-accent-500/20 text-accent-300 border border-accent-500/30'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#0f172a] text-white'
+              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
           }`}
         >
-          <User className="w-4 h-4" />
+          <User size={14} strokeWidth={1.75} />
           Profile
         </button>
 
         <button
           onClick={() => setActiveTab('security')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors duration-150 ease-out ${
             activeTab === 'security'
-              ? 'bg-accent-500/20 text-accent-300 border border-accent-500/30'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-[#0f172a] text-white'
+              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
           }`}
         >
-          <Shield className="w-4 h-4" />
+          <Shield size={14} strokeWidth={1.75} />
           Security
         </button>
       </div>
@@ -174,28 +173,31 @@ export default function Settings() {
       {activeTab === 'routine' && (
         <form onSubmit={handleSaveProfile} className="space-y-6">
           {profileSuccess && (
-            <div className="p-4 rounded-xl bg-success-500/15 border border-success-500/30 text-success-300 text-sm flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 size={16} strokeWidth={1.75} />
               <span>{profileSuccess}</span>
             </div>
           )}
 
           {profileError && (
-            <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+              <AlertCircle size={16} strokeWidth={1.75} />
               <span>{profileError}</span>
             </div>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle icon={Clock}>Working & Active Hours</CardTitle>
-            </CardHeader>
-            <p className="text-xs text-slate-400 mb-4">
-              The AI Timetable Generator schedules flexible study and work sessions inside these working boundaries.
-            </p>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Clock size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h3 className="text-sm font-bold text-slate-900">Working & Active Hours</h3>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                The AI Timetable Generator schedules flexible study and work sessions inside these working boundaries.
+              </p>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
               <Input
                 label="Working Hours Start"
                 type="time"
@@ -211,13 +213,20 @@ export default function Settings() {
                 onChange={handleProfileChange}
               />
             </div>
-          </Card>
+          </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle icon={Moon}>Sleep Window & Breaks</CardTitle>
-            </CardHeader>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Moon size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h3 className="text-sm font-bold text-slate-900">Sleep Window & Breaks</h3>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Define when you sleep and the minimum buffer period between consecutive sessions.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
               <Input
                 label="Sleep Bedtime"
                 type="time"
@@ -242,10 +251,10 @@ export default function Settings() {
                 onChange={handleProfileChange}
               />
             </div>
-          </Card>
+          </div>
 
-          <Button type="submit" loading={saving} icon={Save}>
-            Save Routine Preferences
+          <Button type="submit" disabled={saving} icon={Save}>
+            {saving ? 'Saving...' : 'Save Routine Preferences'}
           </Button>
         </form>
       )}
@@ -254,18 +263,21 @@ export default function Settings() {
       {activeTab === 'profile' && (
         <form onSubmit={handleSaveProfile} className="space-y-6">
           {profileSuccess && (
-            <div className="p-4 rounded-xl bg-success-500/15 border border-success-500/30 text-success-300 text-sm flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 size={16} strokeWidth={1.75} />
               <span>{profileSuccess}</span>
             </div>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle icon={User}>Personal Details</CardTitle>
-            </CardHeader>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <User size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h3 className="text-sm font-bold text-slate-900">Personal Details</h3>
+              </div>
+            </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 pt-2 border-t border-slate-100">
               <Input
                 label="Full Name"
                 name="name"
@@ -273,24 +285,24 @@ export default function Settings() {
                 onChange={handleProfileChange}
               />
 
-              <div>
-                <label className="text-sm font-medium text-slate-300">Email Address</label>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">Email Address</label>
                 <input
                   type="email"
                   disabled
                   value={user?.email || ''}
-                  className="mt-1.5 w-full bg-primary-950/40 border border-white/5 rounded-xl px-4 py-2.5 text-sm text-slate-400 cursor-not-allowed"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-500 cursor-not-allowed"
                 />
-                <span className="text-2xs text-slate-500 mt-1 block">Email cannot be changed directly</span>
+                <span className="text-2xs text-slate-400">Email address is managed by your account administrator.</span>
               </div>
 
-              <div>
-                <label className="text-sm font-medium text-slate-300">Timezone</label>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">Timezone</label>
                 <select
                   name="timezone"
                   value={profileForm.timezone}
                   onChange={handleProfileChange}
-                  className="mt-1.5 w-full bg-primary-900/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                  className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (IST - UTC+5:30)</option>
                   <option value="UTC">UTC (GMT)</option>
@@ -300,10 +312,10 @@ export default function Settings() {
                 </select>
               </div>
             </div>
-          </Card>
+          </div>
 
-          <Button type="submit" loading={saving} icon={Save}>
-            Save Profile
+          <Button type="submit" disabled={saving} icon={Save}>
+            {saving ? 'Saving...' : 'Save Profile'}
           </Button>
         </form>
       )}
@@ -312,25 +324,28 @@ export default function Settings() {
       {activeTab === 'security' && (
         <form onSubmit={handleSavePassword} className="space-y-6">
           {passwordSuccess && (
-            <div className="p-4 rounded-xl bg-success-500/15 border border-success-500/30 text-success-300 text-sm flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+              <CheckCircle2 size={16} strokeWidth={1.75} />
               <span>{passwordSuccess}</span>
             </div>
           )}
 
           {passwordError && (
-            <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+              <AlertCircle size={16} strokeWidth={1.75} />
               <span>{passwordError}</span>
             </div>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle icon={Shield}>Update Password</CardTitle>
-            </CardHeader>
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Shield size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h3 className="text-sm font-bold text-slate-900">Update Password</h3>
+              </div>
+            </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 pt-2 border-t border-slate-100">
               <Input
                 label="Current Password"
                 type="password"
@@ -358,10 +373,10 @@ export default function Settings() {
                 onChange={handlePasswordChange}
               />
             </div>
-          </Card>
+          </div>
 
-          <Button type="submit" loading={saving} icon={Shield}>
-            Update Password
+          <Button type="submit" disabled={saving} icon={Shield}>
+            {saving ? 'Updating...' : 'Update Password'}
           </Button>
         </form>
       )}

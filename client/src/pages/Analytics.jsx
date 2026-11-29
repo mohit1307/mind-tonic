@@ -38,14 +38,14 @@ export default function Analytics() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
             Productivity Analytics & Insights
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
             Dynamic holistic performance metrics measuring focus hours, deliverable velocity, and habit consistency.
           </p>
         </div>
@@ -62,7 +62,7 @@ export default function Analytics() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm">
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
           {error}
         </div>
       )}
@@ -70,7 +70,7 @@ export default function Analytics() {
       {loading ? (
         <div className="py-24 text-center">
           <Loader size="lg" />
-          <p className="text-sm text-slate-400 mt-3 animate-pulse-soft">
+          <p className="text-xs text-slate-400 mt-3">
             Aggregating performance insights across your routine, study timer, and tasks...
           </p>
         </div>

@@ -3,7 +3,6 @@ import {
   FileText,
   Upload,
   Search,
-  Sparkles,
   Receipt,
   GraduationCap,
   Filter,
@@ -52,7 +51,7 @@ export default function Documents() {
   const handleConfirmExpenseFromOCR = async (expenseData) => {
     try {
       await expenseService.createFromOCR(expenseData);
-      setActionSuccessMsg('Expense created and linked to document successfully!');
+      setActionSuccessMsg('Expense created and linked to document successfully.');
       setTimeout(() => setActionSuccessMsg(''), 4000);
       await refresh();
     } catch (err) {
@@ -61,14 +60,14 @@ export default function Documents() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
             Documents & OCR Vault
           </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Upload bills, college fee challans, and study notes. Intelligent OCR automatically reads and extracts payment amounts.
           </p>
         </div>
@@ -91,11 +90,11 @@ export default function Documents() {
               key={tab.id}
               onClick={() => setCategory(tab.id)}
               className={`
-                px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all
+                px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors duration-150 ease-out
                 ${
                   category === tab.id
-                    ? 'bg-accent-500/20 text-accent-300 border border-accent-500/40'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                    ? 'bg-[#0f172a] text-white'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 }
               `}
             >
@@ -106,27 +105,27 @@ export default function Documents() {
 
         {/* Search Input */}
         <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search size={16} strokeWidth={1.75} className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search documents or OCR text..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-light border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-accent-500/50"
+            className="w-full pl-9 pr-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
           />
         </div>
       </div>
 
       {/* Success banner */}
       {actionSuccessMsg && (
-        <div className="p-3.5 rounded-xl bg-success-500/15 border border-success-500/30 text-success-300 text-xs animate-slide-up">
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
           {actionSuccessMsg}
         </div>
       )}
 
       {/* Error Banner */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
           {error}
         </div>
       )}
@@ -135,25 +134,25 @@ export default function Documents() {
       {loading ? (
         <div className="py-20 text-center">
           <Loader size="lg" />
-          <p className="text-sm text-slate-400 mt-3 animate-pulse-soft">
+          <p className="text-xs text-slate-500 mt-3">
             Loading document repository...
           </p>
         </div>
       ) : documents.length === 0 ? (
-        <div className="glass-card p-12 text-center space-y-4 max-w-xl mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-accent-500/10 border border-accent-500/20 flex items-center justify-center mx-auto text-accent-400 shadow-glow-sm">
-            <FileText className="w-8 h-8" />
+        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-4 max-w-xl mx-auto">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto text-slate-700">
+            <FileText size={20} strokeWidth={1.75} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-white">No Documents in this Category</h3>
-            <p className="text-sm text-slate-400">
+            <h3 className="text-sm font-bold text-slate-900">No Documents in this Category</h3>
+            <p className="text-xs text-slate-500">
               Upload scanned receipts, fee challans, or academic files to safely organize them with automatic OCR text recognition.
             </p>
           </div>
           <Button
             onClick={() => setUploadModalOpen(true)}
             icon={Upload}
-            size="lg"
+            size="sm"
           >
             Upload Your First Document
           </Button>

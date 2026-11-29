@@ -129,15 +129,15 @@ export default function ExpenseModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         <Input
           label="Expense Title"
-          placeholder="e.g. Semester 4 Tuition Fee, Cafeteria lunch, Java algorithms book"
+          placeholder="e.g. Semester 4 Tuition Fee, Cafeteria lunch, Java book"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
@@ -155,10 +155,8 @@ export default function ExpenseModal({
             required
           />
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Category
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-700">Category</label>
             <select
               value={category}
               onChange={(e) => {
@@ -166,7 +164,7 @@ export default function ExpenseModal({
                 setCategory(val);
                 if (val === 'college_fee') setIsCollegeFee(true);
               }}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -178,14 +176,12 @@ export default function ExpenseModal({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Payment Method
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-700">Payment Method</label>
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -206,14 +202,12 @@ export default function ExpenseModal({
 
         {/* Status selection */}
         <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Payment Status
-            </label>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-700">Payment Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             >
               <option value="paid">Paid</option>
               <option value="pending">Pending / Due</option>
@@ -238,24 +232,24 @@ export default function ExpenseModal({
               type="checkbox"
               checked={isCollegeFee || category === 'college_fee'}
               onChange={(e) => setIsCollegeFee(e.target.checked)}
-              className="w-4 h-4 rounded text-accent-500 bg-surface-light border-white/10 focus:ring-accent-500"
+              className="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-900"
             />
-            <span className="text-xs font-medium text-slate-300">
+            <span className="text-xs font-medium text-slate-700">
               Track as College / Academic Fee
             </span>
           </label>
         </div>
 
         {(isCollegeFee || category === 'college_fee') && (
-          <div className="p-3.5 rounded-xl bg-surface-light border border-white/10 grid grid-cols-2 gap-3 animate-fade-in">
+          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3">
             <Input
-              label="Semester / Academic Year"
+              label="Semester / Year"
               placeholder="e.g. Semester 4"
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
             />
             <Input
-              label="Receipt / Challan Number"
+              label="Receipt / Challan #"
               placeholder="e.g. DIT-2026-88"
               value={receiptNumber}
               onChange={(e) => setReceiptNumber(e.target.value)}
@@ -263,25 +257,20 @@ export default function ExpenseModal({
           </div>
         )}
 
-        <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            Notes (Optional)
-          </label>
-          <input
-            type="text"
-            placeholder="Additional remarks or merchant notes..."
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-4 py-2 rounded-xl bg-surface-light border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-accent-500/50"
-          />
-        </div>
+        <Input
+          label="Notes (Optional)"
+          type="text"
+          placeholder="Additional remarks or merchant notes..."
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
-          <Button type="submit" loading={loading}>
-            {expense ? 'Update Expense' : 'Save Expense'}
+          <Button type="submit" disabled={loading}>
+            {loading ? 'Saving...' : expense ? 'Update Expense' : 'Save Expense'}
           </Button>
         </div>
       </form>

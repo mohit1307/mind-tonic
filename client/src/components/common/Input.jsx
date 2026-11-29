@@ -13,34 +13,34 @@ const Input = forwardRef(
     ref
   ) => {
     return (
-      <div className={`flex flex-col gap-1.5 ${className}`}>
+      <div className={`flex flex-col gap-1 ${className}`}>
         {label && (
-          <label className="text-sm font-medium text-slate-300">
+          <label className="text-xs font-semibold text-slate-700">
             {label}
           </label>
         )}
         <div className="relative">
           {Icon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Icon className="w-4 h-4 text-slate-500" />
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <Icon size={16} strokeWidth={1.75} />
             </div>
           )}
           <input
             ref={ref}
             type={type}
             className={`
-              w-full bg-primary-900/50 border border-white/10 rounded-xl
-              px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500
-              focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500/50
-              transition-all duration-200
-              ${Icon ? 'pl-10' : ''}
-              ${error ? 'border-danger-500/50 focus:ring-danger-500/50' : ''}
+              w-full bg-white border border-slate-200 rounded-lg
+              px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400
+              focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900
+              transition-colors duration-150 ease-out
+              ${Icon ? 'pl-9' : ''}
+              ${error ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500' : ''}
             `}
             {...props}
           />
         </div>
         {error && (
-          <p className="text-xs text-danger-400 mt-0.5">{error}</p>
+          <p className="text-2xs text-rose-600 mt-0.5">{error}</p>
         )}
       </div>
     );

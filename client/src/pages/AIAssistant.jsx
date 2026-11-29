@@ -216,34 +216,33 @@ export default function AIAssistant() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto h-[calc(100vh-7rem)] flex flex-col glass-card border border-white/10 overflow-hidden shadow-2xl animate-fade-in">
+    <div className="max-w-4xl mx-auto h-[calc(100vh-7rem)] flex flex-col bg-white border border-slate-200 rounded-xl overflow-hidden">
       {/* Assistant Header */}
-      <div className="px-5 py-3.5 border-b border-white/5 bg-primary-950/70 flex items-center justify-between flex-shrink-0">
+      <div className="px-5 py-3.5 border-b border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-500 to-secondary-500 flex items-center justify-center text-white shadow-glow-sm">
-            <Brain className="w-5 h-5" />
+          <div className="w-8 h-8 rounded-lg bg-[#0f172a] text-white flex items-center justify-center">
+            <Brain size={18} strokeWidth={1.75} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
               Mind Tonic AI Assistant
-              <span className="w-2 h-2 rounded-full bg-success-400" />
             </h3>
-            <p className="text-2xs text-slate-400">Intelligent Routine & Task Coordinator</p>
+            <p className="text-[11px] text-slate-500">Routine and task coordinator</p>
           </div>
         </div>
 
         <button
           onClick={handleClearChat}
-          className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 text-xs flex items-center gap-1 transition-colors"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-xs flex items-center gap-1 transition-colors duration-150 ease-out"
           title="Clear Conversation"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 size={14} strokeWidth={1.75} />
           <span className="hidden sm:inline">Reset</span>
         </button>
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">
+      <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-[#f4f5f8]/50">
         {messages.map((msg, index) => (
           <ChatBubble
             key={msg._id || index}
@@ -254,15 +253,15 @@ export default function AIAssistant() {
         ))}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-accent-300 animate-pulse-soft pl-1">
-            <Sparkles className="w-4 h-4 animate-spin" />
-            <span>AI is understanding your schedule...</span>
+          <div className="flex items-center gap-2 text-xs text-slate-600 pl-1">
+            <Sparkles size={14} strokeWidth={1.75} className="animate-spin" />
+            <span>AI is analyzing your schedule and tasks...</span>
           </div>
         )}
 
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+            <AlertCircle size={14} strokeWidth={1.75} className="flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -271,21 +270,21 @@ export default function AIAssistant() {
       </div>
 
       {/* Footer: Suggestion Chips & Input */}
-      <div className="p-3 sm:p-4 bg-primary-950/80 border-t border-white/5 space-y-2.5 flex-shrink-0">
+      <div className="p-3 sm:p-4 bg-white border-t border-slate-200 space-y-2.5 flex-shrink-0">
         <SuggestionChips onSelect={(text) => handleSendMessage(text)} />
 
-        {/* Listening Wave Indicator */}
+        {/* Listening Indicator */}
         {isListening && (
-          <div className="p-2.5 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center justify-between animate-pulse">
+          <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-danger-500 animate-ping" />
-              <span className="font-semibold">Listening... Speak clearly into your microphone</span>
+              <span className="w-2 h-2 rounded-full bg-rose-600" />
+              <span className="font-medium">Listening... Speak into your microphone</span>
             </div>
             <button
               onClick={toggleListening}
-              className="text-2xs font-bold underline hover:text-white"
+              className="text-xs font-semibold underline hover:text-rose-900"
             >
-              Stop Recording
+              Stop
             </button>
           </div>
         )}
@@ -295,14 +294,14 @@ export default function AIAssistant() {
           <button
             type="button"
             onClick={toggleListening}
-            className={`p-2.5 rounded-xl border transition-all ${
+            className={`p-2.5 rounded-lg border transition-colors duration-150 ease-out ${
               isListening
-                ? 'bg-danger-500 text-white border-danger-400 animate-pulse ring-2 ring-danger-500/50'
-                : 'bg-primary-900/60 hover:bg-white/10 text-slate-400 hover:text-white border-white/10'
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
             }`}
-            title={isListening ? 'Stop listening' : 'Speak your prompt (Voice Input)'}
+            title={isListening ? 'Stop listening' : 'Voice Input'}
           >
-            {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5 text-accent-400" />}
+            {isListening ? <MicOff size={16} strokeWidth={1.75} /> : <Mic size={16} strokeWidth={1.75} />}
           </button>
 
           <input
@@ -315,7 +314,7 @@ export default function AIAssistant() {
                 ? 'Listening to your voice...'
                 : "Type or speak: 'Add task: Study Java for 2 hours'..."
             }
-            className="flex-1 bg-primary-900/60 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-500/40"
+            className="flex-1 bg-[#f4f5f8] border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-slate-400 transition-colors duration-150 ease-out"
           />
 
           <Button

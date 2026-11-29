@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Upload, FileText, X, AlertCircle } from 'lucide-react';
+import { Upload, FileText, AlertCircle } from 'lucide-react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Input from '../common/Input';
@@ -69,84 +69,95 @@ export default function DocumentUploadModal({ isOpen, onClose, onUpload }) {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {/* File Dropzone */}
-        <div className="p-6 rounded-2xl border-2 border-dashed border-white/10 hover:border-accent-500/40 transition-colors text-center bg-primary-950/40 relative">
+        <div className="p-6 rounded-lg border-2 border-dashed border-slate-200 hover:border-slate-400 transition-colors duration-150 ease-out text-center bg-slate-50 relative">
           <input
             type="file"
             onChange={handleFileChange}
             accept="image/jpeg,image/png,image/webp,application/pdf"
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
-          <div className="w-12 h-12 rounded-2xl bg-accent-500/10 border border-accent-500/20 flex items-center justify-center mx-auto text-accent-400 mb-3">
-            <Upload className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center mx-auto text-slate-700 mb-2 shadow-sm">
+            <Upload size={18} strokeWidth={1.75} />
           </div>
           {file ? (
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-white truncate max-w-xs mx-auto">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-900 truncate max-w-xs mx-auto">
                 {file.name}
               </p>
-              <p className="text-2xs text-slate-400">
+              <p className="text-2xs text-slate-500">
                 {(file.size / 1024 / 1024).toFixed(2)} MB • Click or drag to change
               </p>
             </div>
           ) : (
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">
-                Drag & drop your receipt or document here
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-slate-900">
+                Choose file or drag & drop here
               </p>
-              <p className="text-2xs text-slate-400">
-                Supports JPG, PNG, WebP (automatic OCR extraction) and PDF (up to 10MB)
+              <p className="text-2xs text-slate-500">
+                Supports JPG, PNG, PDF up to 10MB
               </p>
             </div>
           )}
         </div>
 
+        {/* Document Title */}
         <Input
           label="Document Title"
-          placeholder="e.g. Semester 4 Tuition Challan, Amazon Books Receipt"
+          type="text"
+          placeholder="e.g. Semester Fee Challan - Fall 2025"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Category
-            </label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-light border border-white/10 text-white text-sm focus:outline-none focus:border-accent-500/50"
-            >
-              {CATEGORIES.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <Input
-            label="Tags (Comma-separated)"
-            placeholder="college, fees, 2026"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-          />
+        {/* Category Selector */}
+        <div className="space-y-1">
+          <label className="text-xs font-semibold text-slate-700">Category</label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
+          >
+            {CATEGORIES.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
+        {/* Tags */}
+        <Input
+          label="Tags (Comma separated)"
+          type="text"
+          placeholder="college, fees, fall2025"
+          value={tags}
+          onChange={(e) => setTags(e.target.value)}
+        />
+
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            disabled={loading}
+          >
             Cancel
           </Button>
-          <Button type="submit" loading={loading} icon={Upload}>
-            Upload Document
+          <Button
+            type="submit"
+            disabled={loading || !file}
+            icon={Upload}
+          >
+            {loading ? 'Uploading...' : 'Upload & Process OCR'}
           </Button>
         </div>
       </form>

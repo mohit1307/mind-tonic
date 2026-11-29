@@ -87,14 +87,14 @@ export default function Routine() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
             My Routine & Timetable
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
             Constraint-based scheduling engine that locks your fixed commitments, fits study tasks, and inserts recharge breaks.
           </p>
         </div>

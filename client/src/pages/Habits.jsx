@@ -48,14 +48,14 @@ export default function Habits() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
             Habit Tracker
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
             Build lasting consistency with daily check-ins, automated streaks, and weekly visual progress analytics.
           </p>
         </div>
@@ -75,8 +75,8 @@ export default function Habits() {
 
       {/* Error alert */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-3">
+          <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -86,10 +86,10 @@ export default function Habits() {
         {loading ? (
           <div className="py-20 text-center">
             <Loader size="lg" />
-            <p className="text-sm text-slate-400 mt-3 animate-pulse-soft">Loading habits...</p>
+            <p className="text-xs text-slate-400 mt-3">Loading habits...</p>
           </div>
         ) : habits.length === 0 ? (
-          <div className="glass-card">
+          <div className="bg-white border border-slate-200 rounded-xl p-8">
             <EmptyState
               icon={Target}
               title="No habits registered yet"

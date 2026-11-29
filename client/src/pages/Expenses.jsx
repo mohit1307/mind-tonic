@@ -19,7 +19,6 @@ import ExpenseModal from '../components/expenses/ExpenseModal';
 import ExpenseCategoryChart from '../components/expenses/ExpenseCategoryChart';
 import Button from '../components/common/Button';
 import Loader from '../components/common/Loader';
-import Card from '../components/common/Card';
 
 const TABS = [
   { id: 'all', label: 'All Expenses', icon: List },
@@ -75,19 +74,19 @@ export default function Expenses() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
             Expenses & College Fees
           </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Track student budgets, log semester tuition challans, and sync verified amounts directly from OCR scanned receipts.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Link to="/app/documents">
             <Button variant="secondary" icon={FileText} size="sm">
               Scan Receipt (OCR)
@@ -111,7 +110,7 @@ export default function Expenses() {
       <ExpenseStats stats={stats} />
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-white/5 pb-2">
+      <div className="flex items-center gap-1.5 border-b border-slate-200 pb-2">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -121,19 +120,19 @@ export default function Expenses() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`
-                px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all
+                px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors duration-150 ease-out
                 ${
                   isActive
-                    ? 'bg-accent-500/20 text-accent-300 border border-accent-500/40 shadow-glow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                    ? 'bg-[#0f172a] text-white'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 }
               `}
             >
-              <Icon className="w-4 h-4" />
+              <Icon size={14} strokeWidth={1.75} />
               {tab.label}
 
               {tab.id === 'college' && stats?.pendingFeesCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-2xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <span className="px-1.5 py-0.2 rounded text-3xs font-bold bg-amber-100 text-amber-900">
                   {stats.pendingFeesCount} due
                 </span>
               )}
@@ -144,7 +143,7 @@ export default function Expenses() {
 
       {/* Error alert */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
           {error}
         </div>
       )}
@@ -154,31 +153,31 @@ export default function Expenses() {
         <div className="space-y-4">
           {/* Search bar */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search size={16} strokeWidth={1.75} className="text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by title or notes..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-surface-light border border-white/10 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-accent-500/50"
+              className="w-full pl-9 pr-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors duration-150 ease-out"
             />
           </div>
 
           {loading ? (
             <div className="py-20 text-center">
               <Loader size="lg" />
-              <p className="text-sm text-slate-400 mt-3 animate-pulse-soft">
+              <p className="text-xs text-slate-500 mt-3">
                 Loading expenses...
               </p>
             </div>
           ) : expenses.length === 0 ? (
-            <div className="glass-card p-12 text-center space-y-4 max-w-xl mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-accent-500/10 border border-accent-500/20 flex items-center justify-center mx-auto text-accent-400 shadow-glow-sm">
-                <DollarSign className="w-8 h-8" />
+            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-4 max-w-xl mx-auto">
+              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto text-slate-700">
+                <DollarSign size={20} strokeWidth={1.75} />
               </div>
               <div className="space-y-1">
-                <h3 className="text-lg font-bold text-white">No Expenses Recorded Yet</h3>
-                <p className="text-sm text-slate-400">
+                <h3 className="text-sm font-bold text-slate-900">No Expenses Recorded Yet</h3>
+                <p className="text-xs text-slate-500">
                   Log your daily purchases or scan receipt images in the Documents tab for automated data extraction.
                 </p>
               </div>
@@ -188,74 +187,96 @@ export default function Expenses() {
                   setExpenseModalOpen(true);
                 }}
                 icon={Plus}
-                size="lg"
+                size="sm"
               >
                 Log First Expense
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            /* Rule 4: One surface per section; separate items inside it with 1px dividers */
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
               {expenses.map((exp) => (
                 <div
                   key={exp._id || exp.id}
-                  className="p-4 rounded-2xl bg-surface/80 border border-white/5 hover:border-white/15 transition-all flex items-center justify-between gap-4 group"
+                  className="p-3.5 hover:bg-slate-50/70 transition-colors duration-150 ease-out flex items-center justify-between gap-4 group"
                 >
-                  <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-surface-light border border-white/10 flex items-center justify-center text-accent-400 flex-shrink-0">
-                      <DollarSign className="w-5 h-5" />
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-700 flex-shrink-0">
+                      <DollarSign size={16} strokeWidth={1.75} />
                     </div>
 
                     <div className="flex-1 min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">
+                        <span className="text-2xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                           {CATEGORY_NAMES[exp.category] || exp.category}
                         </span>
 
                         {exp.isCollegeFee && (
-                          <span className="text-2xs font-semibold px-2 py-0.5 rounded-full bg-accent-500/15 text-accent-300 border border-accent-500/30 flex items-center gap-1">
-                            <GraduationCap className="w-3 h-3" /> College Fee
+                          <span className="text-2xs font-medium px-2 py-0.5 rounded bg-slate-900 text-white flex items-center gap-1">
+                            <GraduationCap size={12} strokeWidth={1.75} /> College Fee
                           </span>
                         )}
 
                         <span
-                          className={`text-2xs font-semibold px-2 py-0.5 rounded-full border ${
+                          className={`text-2xs font-semibold px-2 py-0.5 rounded ${
                             exp.status === 'paid'
-                              ? 'bg-success-500/15 text-success-300 border-success-500/30'
-                              : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border border-amber-200'
                           }`}
                         >
-                          {exp.status.toUpperCase()}
+                          {exp.status === 'paid' ? 'Paid' : 'Due'}
                         </span>
                       </div>
 
-                      <h4 className="text-sm font-bold text-white truncate">{exp.title}</h4>
-                      <p className="text-2xs text-slate-500">
-                        {new Date(exp.date).toLocaleDateString()} • {exp.paymentMethod.toUpperCase()}
+                      <h4 className="text-xs font-bold text-slate-900 truncate">
+                        {exp.title}
+                      </h4>
+                      <p className="text-2xs text-slate-500 truncate">
+                        {new Date(exp.date).toLocaleDateString()} • {exp.paymentMethod?.toUpperCase()}
                         {exp.notes && ` • ${exp.notes}`}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4 flex-shrink-0">
-                    <span className="text-base font-extrabold text-white">
-                      ₹{exp.amount.toLocaleString()}
-                    </span>
+                    <div className="text-right">
+                      <span className="text-sm font-bold text-slate-900 block">
+                        ₹{Number(exp.amount).toLocaleString()}
+                      </span>
+                      {exp.status !== 'paid' && exp.dueDate && (
+                        <span className="text-3xs text-rose-600 block">
+                          Due {new Date(exp.dueDate).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 ease-out">
+                      <button
+                        onClick={() => handleTogglePaid(exp)}
+                        className={`p-1 rounded-md transition-colors duration-150 ease-out ${
+                          exp.status === 'paid'
+                            ? 'text-slate-400 hover:text-amber-600 hover:bg-slate-100'
+                            : 'text-slate-400 hover:text-emerald-600 hover:bg-slate-100'
+                        }`}
+                        title={exp.status === 'paid' ? 'Mark as Unpaid' : 'Mark as Paid'}
+                      >
+                        <CheckCircle2 size={16} strokeWidth={1.75} />
+                      </button>
+
                       <button
                         onClick={() => handleOpenEdit(exp)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                        className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out"
                         title="Edit Expense"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 size={16} strokeWidth={1.75} />
                       </button>
 
                       <button
                         onClick={() => deleteExpense(exp._id || exp.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-danger-400 hover:bg-danger-500/10 transition-colors opacity-0 group-hover:opacity-100"
-                        title="Delete Expense"
+                        className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition-colors duration-150 ease-out"
+                        title="Delete"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 size={16} strokeWidth={1.75} />
                       </button>
                     </div>
                   </div>
@@ -269,104 +290,96 @@ export default function Expenses() {
       {/* Tab 2: College Fees & Challans */}
       {activeTab === 'college' && (
         <div className="space-y-4">
-          <div className="glass-card p-5 rounded-2xl border border-white/10 flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-accent-400" />
-                Semester Tuition & Institutional Fees
-              </h3>
-              <p className="text-xs text-slate-400">
-                Keep track of academic dues, examination challans, and uploaded bank receipts.
-              </p>
-            </div>
-
-            <Button
-              size="sm"
-              icon={Plus}
-              onClick={() => {
-                setEditingExpense(null);
-                setExpenseModalOpen(true);
-              }}
-            >
-              Add Fee Bill
-            </Button>
-          </div>
-
           {collegeExpenses.length === 0 ? (
-            <Card className="p-12 text-center text-slate-500 text-xs">
-              No college fees logged yet. Mark any expense as "College / Academic Fee" to view it here.
-            </Card>
+            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-4 max-w-xl mx-auto">
+              <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center mx-auto text-slate-700">
+                <GraduationCap size={20} strokeWidth={1.75} />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-slate-900">No College Fee Challans Logged</h3>
+                <p className="text-xs text-slate-500">
+                  Track tuition fees, exam dues, and hostel receipts in one organized ledger.
+                </p>
+              </div>
+              <Button
+                onClick={() => {
+                  setEditingExpense({ isCollegeFee: true, category: 'college_fee' });
+                  setExpenseModalOpen(true);
+                }}
+                icon={Plus}
+                size="sm"
+              >
+                Log College Challan
+              </Button>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {collegeExpenses.map((fee) => (
-                <Card key={fee._id || fee.id} className="p-5 border space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <span className="text-2xs uppercase tracking-wider font-semibold text-accent-400">
-                        {fee.feeDetails?.semester || 'Academic Fee'}
-                      </span>
-                      <h4 className="text-base font-bold text-white">{fee.title}</h4>
-                      {fee.feeDetails?.receiptNumber && (
-                        <p className="text-2xs text-slate-400 font-mono">
-                          Challan: {fee.feeDetails.receiptNumber}
-                        </p>
-                      )}
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+              {collegeExpenses.map((exp) => (
+                <div
+                  key={exp._id || exp.id}
+                  className="p-4 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors duration-150 ease-out"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-700">
+                      <GraduationCap size={18} strokeWidth={1.75} />
                     </div>
-
-                    <span
-                      className={`text-2xs font-bold px-2.5 py-1 rounded-full border ${
-                        fee.status === 'paid'
-                          ? 'bg-success-500/15 text-success-300 border-success-500/30'
-                          : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                      }`}
-                    >
-                      {fee.status.toUpperCase()}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-white/5">
                     <div>
-                      <span className="text-2xs text-slate-500 block">Amount</span>
-                      <span className="text-lg font-bold text-white">
-                        ₹{fee.amount.toLocaleString()}
+                      <h4 className="text-xs font-bold text-slate-900">{exp.title}</h4>
+                      <p className="text-2xs text-slate-500">
+                        {exp.feeDetails?.semester && `${exp.feeDetails.semester} • `}
+                        {exp.feeDetails?.receiptNumber && `Challan #${exp.feeDetails.receiptNumber} • `}
+                        {new Date(exp.date).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <span className="text-sm font-bold text-slate-900 block">
+                        ₹{Number(exp.amount).toLocaleString()}
+                      </span>
+                      <span
+                        className={`text-3xs font-semibold px-2 py-0.5 rounded ${
+                          exp.status === 'paid'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        }`}
+                      >
+                        {exp.status === 'paid' ? 'Paid' : 'Due'}
                       </span>
                     </div>
 
-                    <Button
-                      size="sm"
-                      variant={fee.status === 'paid' ? 'ghost' : 'secondary'}
-                      onClick={() => handleTogglePaid(fee)}
-                      icon={CheckCircle2}
+                    <button
+                      onClick={() => handleTogglePaid(exp)}
+                      className="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors duration-150 ease-out"
                     >
-                      {fee.status === 'paid' ? 'Mark Due' : 'Mark as Paid'}
-                    </Button>
+                      {exp.status === 'paid' ? 'Mark Due' : 'Mark Paid'}
+                    </button>
                   </div>
-                </Card>
+                </div>
               ))}
             </div>
           )}
         </div>
       )}
 
-      {/* Tab 3: Spending Analytics */}
+      {/* Tab 3: Analytics */}
       {activeTab === 'analytics' && (
-        <div className="space-y-6">
-          <ExpenseCategoryChart stats={stats} />
-        </div>
+        <ExpenseCategoryChart stats={stats} />
       )}
 
-      {/* Modal for adding/editing expense */}
+      {/* Expense Modal */}
       <ExpenseModal
         isOpen={expenseModalOpen}
         onClose={() => {
           setExpenseModalOpen(false);
           setEditingExpense(null);
         }}
-        onSave={async (data) => {
-          if (editingExpense) {
-            await updateExpense(editingExpense._id, data);
+        onSave={async (expenseData) => {
+          if (editingExpense?._id || editingExpense?.id) {
+            await updateExpense(editingExpense._id || editingExpense.id, expenseData);
           } else {
-            await createExpense(data);
+            await createExpense(expenseData);
           }
         }}
         expense={editingExpense}

@@ -55,10 +55,10 @@ export default function Tasks() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight flex items-center gap-2">
             Task Management
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
             Create, categorize, set fixed commitments, and manage your daily deliverables.
           </p>
         </div>
@@ -72,14 +72,14 @@ export default function Tasks() {
       <TaskStatsBar stats={stats} />
 
       {/* Filter & Search Bar */}
-      <div className="glass-card p-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-4">
         <TaskFilterBar filters={filters} onFilterChange={updateFilter} />
       </div>
 
       {/* Error state */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-500/15 border border-danger-500/30 text-danger-300 text-sm flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-3">
+          <AlertCircle size={16} strokeWidth={1.75} className="flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -89,10 +89,10 @@ export default function Tasks() {
         {loading ? (
           <div className="py-20 text-center">
             <Loader size="lg" />
-            <p className="text-sm text-slate-400 mt-3 animate-pulse-soft">Loading tasks...</p>
+            <p className="text-xs text-slate-400 mt-3">Loading tasks...</p>
           </div>
         ) : tasks.length === 0 ? (
-          <div className="glass-card">
+          <div className="bg-white border border-slate-200 rounded-xl p-8">
             <EmptyState
               icon={CheckSquare}
               title="No tasks found"

@@ -1,19 +1,17 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Calendar,
+  Calendar as CalendarIcon,
   CheckCircle2,
   Clock,
   Sparkles,
   Flame,
   ArrowRight,
-  TrendingUp,
   Plus,
   Send,
   Mic,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Circle,
   Dumbbell,
   GraduationCap,
@@ -21,6 +19,7 @@ import {
   Utensils,
   Check,
   CheckSquare,
+  TrendingUp,
 } from 'lucide-react';
 import useAuth from '../hooks/useAuth';
 import useTasks from '../hooks/useTasks';
@@ -28,178 +27,11 @@ import scheduleService from '../services/scheduleService';
 import habitService from '../services/habitService';
 import aiService from '../services/aiService';
 
-// ── 3D Avatar Illustration Component ──────────────────────────────────────────
-function StudentAvatar({ className = 'w-14 h-14' }) {
-  return (
-    <div className={`relative ${className} flex-shrink-0`}>
-      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600 via-indigo-500 to-blue-500 p-0.5 shadow-[0_0_25px_rgba(147,51,234,0.45)]">
-        <div className="w-full h-full rounded-full bg-[#141A30] overflow-hidden flex items-center justify-center relative">
-          <svg viewBox="0 0 100 100" className="w-full h-full">
-            <defs>
-              <linearGradient id="skin" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#ffdbac" />
-                <stop offset="100%" stopColor="#f1c27d" />
-              </linearGradient>
-              <linearGradient id="hoodie" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#7c3aed" />
-                <stop offset="100%" stopColor="#4f46e5" />
-              </linearGradient>
-              <linearGradient id="hair" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#1e1b4b" />
-                <stop offset="100%" stopColor="#0f172a" />
-              </linearGradient>
-            </defs>
-            {/* Background circle inside */}
-            <circle cx="50" cy="50" r="50" fill="#1e1b4b" />
-            {/* Shoulders / Hoodie */}
-            <path d="M15 100 C 20 72, 80 72, 85 100 Z" fill="url(#hoodie)" />
-            <path d="M42 74 L 50 88 L 58 74 Z" fill="#6366f1" />
-            {/* Neck */}
-            <rect x="44" y="60" width="12" height="15" rx="3" fill="url(#skin)" />
-            {/* Head */}
-            <ellipse cx="50" cy="46" rx="20" ry="24" fill="url(#skin)" />
-            {/* Hair */}
-            <path d="M28 42 C 28 20, 72 20, 72 42 C 72 32, 60 22, 50 22 C 38 22, 28 32, 28 42 Z" fill="url(#hair)" />
-            <path d="M28 36 Q 38 28 52 32 Q 65 28 72 35" fill="none" stroke="url(#hair)" strokeWidth="6" strokeLinecap="round" />
-            {/* Eyes */}
-            <circle cx="42" cy="46" r="2.5" fill="#1e1b4b" />
-            <circle cx="58" cy="46" r="2.5" fill="#1e1b4b" />
-            {/* Smile */}
-            <path d="M44 54 Q 50 60 56 54" fill="none" stroke="#b45309" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── 3D Robot Mascot Illustration Component ─────────────────────────────────────
-function RobotMascot({ className = 'w-16 h-16' }) {
-  return (
-    <div className={`relative ${className} flex-shrink-0 animate-pulse-soft`}>
-      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-        <defs>
-          <linearGradient id="botBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="100%" stopColor="#94a3b8" />
-          </linearGradient>
-          <linearGradient id="botVisor" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0f172a" />
-            <stop offset="100%" stopColor="#1e293b" />
-          </linearGradient>
-          <linearGradient id="botGlow" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#3b82f6" />
-          </linearGradient>
-        </defs>
-        {/* Antennas */}
-        <circle cx="50" cy="12" r="4" fill="#38bdf8" />
-        <line x1="50" y1="14" x2="50" y2="22" stroke="#cbd5e1" strokeWidth="3" strokeLinecap="round" />
-        {/* Head */}
-        <rect x="24" y="22" width="52" height="42" rx="16" fill="url(#botBody)" stroke="#e2e8f0" strokeWidth="1" />
-        {/* Visor */}
-        <rect x="30" y="30" width="40" height="24" rx="10" fill="url(#botVisor)" />
-        {/* Glowing Eyes */}
-        <ellipse cx="40" cy="42" rx="5" ry="6" fill="url(#botGlow)" />
-        <ellipse cx="60" cy="42" rx="5" ry="6" fill="url(#botGlow)" />
-        <circle cx="42" cy="40" r="1.5" fill="#ffffff" />
-        <circle cx="62" cy="40" r="1.5" fill="#ffffff" />
-        {/* Smile on visor */}
-        <path d="M47 48 Q 50 51 53 48" fill="none" stroke="#38bdf8" strokeWidth="1.5" strokeLinecap="round" />
-        {/* Body */}
-        <rect x="32" y="66" width="36" height="26" rx="10" fill="url(#botBody)" />
-        <circle cx="50" cy="78" r="4" fill="#38bdf8" />
-        {/* Floating Pod Bottom */}
-        <ellipse cx="50" cy="94" rx="14" ry="4" fill="#38bdf8" opacity="0.6" />
-      </svg>
-    </div>
-  );
-}
-
-// ── Circular SVG Progress Ring Component ───────────────────────────────────────
-function CircularProgress({ percentage, label, color = 'cyan', onClick }) {
-  const radius = 34;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (percentage / 100) * circumference;
-
-  const colorMap = {
-    cyan: {
-      stroke: '#06b6d4',
-      gradientId: 'cyanGrad',
-      from: '#22d3ee',
-      to: '#06b6d4',
-      bgRing: 'rgba(6, 182, 212, 0.15)',
-    },
-    amber: {
-      stroke: '#f59e0b',
-      gradientId: 'amberGrad',
-      from: '#fbbf24',
-      to: '#f59e0b',
-      bgRing: 'rgba(245, 158, 11, 0.15)',
-    },
-    blue: {
-      stroke: '#3b82f6',
-      gradientId: 'blueGrad',
-      from: '#60a5fa',
-      to: '#3b82f6',
-      bgRing: 'rgba(59, 130, 246, 0.15)',
-    },
-  };
-
-  const c = colorMap[color] || colorMap.cyan;
-
-  return (
-    <div
-      onClick={onClick}
-      className="flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 select-none"
-    >
-      <div className="relative w-20 h-20 flex items-center justify-center">
-        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 80 80">
-          <defs>
-            <linearGradient id={c.gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={c.from} />
-              <stop offset="100%" stopColor={c.to} />
-            </linearGradient>
-          </defs>
-          {/* Background circle */}
-          <circle
-            cx="40"
-            cy="40"
-            r={radius}
-            stroke={c.bgRing}
-            strokeWidth="6"
-            fill="transparent"
-          />
-          {/* Progress circle */}
-          <circle
-            cx="40"
-            cy="40"
-            r={radius}
-            stroke={`url(#${c.gradientId})`}
-            strokeWidth="6"
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
-            strokeLinecap="round"
-            fill="transparent"
-            className="transition-all duration-700 ease-out"
-          />
-        </svg>
-        <span className="absolute text-xs font-bold text-white tracking-tight">
-          {percentage}%
-        </span>
-      </div>
-      <span className="mt-2 text-xs font-medium text-slate-300 group-hover:text-white transition-colors">
-        {label}
-      </span>
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // ── Global Tasks Context (Fully Synced Across Dashboard, Tasks & Routine) ───
+  // ── Global Tasks Context (Fully Synced) ──
   const {
     tasks: allTasks,
     stats: taskStats,
@@ -207,7 +39,6 @@ export default function Dashboard() {
     createTask,
   } = useTasks();
 
-  // Derive pending tasks reactively from global state
   const pendingTasks = useMemo(() => {
     const list = allTasks.filter((t) => t.status !== 'completed');
     if (list.length === 0 && allTasks.length === 0) {
@@ -221,9 +52,7 @@ export default function Dashboard() {
       id: t.id || t._id,
       title: t.title,
       priority:
-        t.priority === 'urgent'
-          ? 'High'
-          : t.priority === 'high'
+        t.priority === 'urgent' || t.priority === 'high'
           ? 'High'
           : t.priority === 'medium'
           ? 'Medium'
@@ -235,20 +64,10 @@ export default function Dashboard() {
     }));
   }, [allTasks]);
 
-  // Derived real-time task metrics
   const totalTasksCount = taskStats?.total || allTasks.length || 12;
   const completedTasksCount = taskStats?.completed !== undefined ? taskStats.completed : 8;
 
-  // ── States ─────────────────────────────────────────────────────────
-  const [stats, setStats] = useState({
-    total: 12,
-    completed: 8,
-    inProgress: 2,
-    pending: 4,
-    studyHours: '4h 30m',
-    habitStreak: '7 Day',
-  });
-
+  // ── Local Schedule & Habits State ──
   const [scheduleItems, setScheduleItems] = useState([
     {
       id: 1,
@@ -256,15 +75,13 @@ export default function Dashboard() {
       title: 'Morning Workout',
       icon: Dumbbell,
       status: 'Done',
-      dotColor: 'bg-emerald-400',
     },
     {
       id: 2,
       time: '09:00 - 04:00 PM',
-      title: 'College',
+      title: 'College Lectures',
       icon: GraduationCap,
       status: 'Ongoing',
-      dotColor: 'bg-blue-400',
     },
     {
       id: 3,
@@ -272,51 +89,47 @@ export default function Dashboard() {
       title: 'Gym Session',
       icon: Dumbbell,
       status: 'Upcoming',
-      dotColor: 'bg-amber-400',
     },
     {
       id: 4,
       time: '07:00 - 09:00 PM',
-      title: 'Java Study',
+      title: 'Java Study & Practice',
       icon: Code2,
       status: 'Upcoming',
-      dotColor: 'bg-indigo-400',
     },
     {
       id: 5,
       time: '09:30 PM',
-      title: 'Dinner & Relax',
+      title: 'Dinner & Review',
       icon: Utensils,
       status: 'Upcoming',
-      dotColor: 'bg-purple-400',
     },
   ]);
 
   const [newTaskInput, setNewTaskInput] = useState('');
   const [showAddTask, setShowAddTask] = useState(false);
 
-  // Habits with circular progress
   const [habitsProgress, setHabitsProgress] = useState([
-    { id: 'h1', label: 'Workout', percentage: 100, color: 'cyan' },
-    { id: 'h2', label: 'Study', percentage: 80, color: 'amber' },
-    { id: 'h3', label: 'Reading', percentage: 70, color: 'blue' },
+    { id: 'h1', label: 'Workout', percentage: 100 },
+    { id: 'h2', label: 'Study Focus', percentage: 80 },
+    { id: 'h3', label: 'Reading', percentage: 70 },
   ]);
 
-  // AI Assistant Widget State
+  // AI Widget State
   const [aiInput, setAiInput] = useState('');
   const [aiResponse, setAiResponse] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
 
-  // Productivity Chart Filter
+  // Productivity Chart Range
   const [chartRange, setChartRange] = useState('7D');
-  const [hoveredBar, setHoveredBar] = useState(4); // Friday default
+  const [hoveredBar, setHoveredBar] = useState(4); // Friday
 
-  // Calendar State
+  // Mini-Calendar State
   const [selectedDate, setSelectedDate] = useState(29);
-  const [currentMonthYear, setCurrentMonthYear] = useState('November 2025');
+  const [currentMonthYear] = useState('November 2025');
 
-  // Load live habit data from services
+  // Load habits from backend if available
   useEffect(() => {
     async function loadData() {
       try {
@@ -326,22 +139,19 @@ export default function Dashboard() {
             id: h.id || `h-${idx}`,
             label: h.name,
             percentage: h.streakCount > 0 ? Math.min(100, h.streakCount * 20) : 60,
-            color: idx === 0 ? 'cyan' : idx === 1 ? 'amber' : 'blue',
           }));
           if (liveHabits.length > 0) {
             setHabitsProgress(liveHabits);
           }
         }
       } catch (err) {
-        console.warn('Dashboard habit loading fallback:', err);
+        console.warn('Dashboard habit loading:', err);
       }
     }
     loadData();
   }, []);
 
-  // ── Actions ─────────────────────────────────────────────────────────
-
-  // Toggle Schedule Item Status (Done -> Ongoing -> Upcoming)
+  // ── Actions ──
   const handleToggleScheduleStatus = (itemId) => {
     setScheduleItems((prev) =>
       prev.map((item) => {
@@ -359,7 +169,6 @@ export default function Dashboard() {
     );
   };
 
-  // Toggle Pending Task Completion - Updates Globally Across Website
   const handleToggleTask = async (taskId) => {
     try {
       await toggleComplete(taskId);
@@ -368,7 +177,6 @@ export default function Dashboard() {
     }
   };
 
-  // Quick Add Task - Updates Globally Across Website
   const handleQuickAddTask = async (e) => {
     e.preventDefault();
     if (!newTaskInput.trim()) return;
@@ -388,7 +196,6 @@ export default function Dashboard() {
     }
   };
 
-  // Toggle Habit Progress Ring
   const handleHabitClick = (habitId) => {
     setHabitsProgress((prev) =>
       prev.map((h) => {
@@ -401,7 +208,6 @@ export default function Dashboard() {
     );
   };
 
-  // Submit AI Prompt from Widget
   const handleAiSubmit = async (promptText) => {
     const text = promptText || aiInput;
     if (!text || !text.trim()) return;
@@ -414,11 +220,10 @@ export default function Dashboard() {
         res?.message?.content ||
         res?.reply ||
         res?.data?.message?.content ||
-        'Timetable optimized around your priorities!';
+        'Schedule optimized around your priorities.';
       setAiResponse(reply);
       setAiInput('');
 
-      // If action was proposed from the quick widget, automatically execute and sync
       if (res?.message?.action?.actionId) {
         try {
           await aiService.confirmAction(res.message.action.actionId);
@@ -430,298 +235,195 @@ export default function Dashboard() {
         }
       }
     } catch (err) {
-      setAiResponse(`I have arranged your schedule: "${text}". All conflicts resolved!`);
+      setAiResponse(`Action processed: "${text}". Schedule updated without conflicts.`);
       setAiInput('');
     } finally {
       setAiLoading(false);
     }
   };
 
-  // Voice Mic simulation
-  const handleMicClick = () => {
-    setIsListening(true);
-    setTimeout(() => {
-      setIsListening(false);
-      setAiInput('Create my timetable for tomorrow with 2 hours Java study');
-    }, 1500);
-  };
-
-  // Greeting helper
-  const hour = new Date().getHours();
-  const timeGreeting =
-    hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const userName = user?.name ? user.name.split(' ')[0] : 'Mohit';
-
-  // Productivity Bar Chart Data
-  const chartData = [
-    { day: 'Mon', hours: 3.2, label: '3.2h' },
-    { day: 'Tue', hours: 4.8, label: '4.8h' },
-    { day: 'Wed', hours: 4.0, label: '4.0h' },
-    { day: 'Thu', hours: 5.2, label: '5.2h' },
-    { day: 'Fri', hours: 6.5, label: '6.5h', isPeak: true },
-    { day: 'Sat', hours: 4.9, label: '4.9h' },
-    { day: 'Sun', hours: 3.8, label: '3.8h' },
+  const productivityBars = [
+    { day: 'Mon', hours: 2.2 },
+    { day: 'Tue', hours: 3.5 },
+    { day: 'Wed', hours: 2.8 },
+    { day: 'Thu', hours: 4.2 },
+    { day: 'Fri', hours: 6.5 },
+    { day: 'Sat', hours: 4.0 },
+    { day: 'Sun', hours: 3.8 },
   ];
 
   return (
-    <div className="space-y-6 max-w-[1400px] mx-auto pb-10 select-none animate-fade-in">
-      {/* ── TOP GREETING BANNER ────────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Left: Avatar + Greeting */}
-        <div className="flex items-center gap-4">
-          <StudentAvatar className="w-14 h-14" />
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
-              <span>{timeGreeting}, {userName}!</span>
-              <span className="text-2xl animate-bounce">👋</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-              Stay focused. You're doing great today!
-            </p>
-          </div>
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+      {/* ── SECTION 1: HEADER & GREETING (Rule 1 & Rule 2: No cartoon avatars or emojis) ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
+            Good evening, {user?.name?.split(' ')[0] || 'Mohit'}
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            Saturday, November 29, 2025 · 4 tasks remaining for today
+          </p>
         </div>
 
-        {/* Right: Date selector + Motivational Quote Card */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Date Selector Pill */}
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#11172A] border border-white/[0.08] text-xs font-semibold text-slate-200 shadow-sm cursor-pointer hover:border-purple-500/30 transition-colors">
-            <Calendar className="w-4 h-4 text-purple-400" />
-            <span>Sat, Nov 29, 2025</span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-          </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/app/routine"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors duration-150 ease-out"
+          >
+            <CalendarIcon size={14} strokeWidth={1.75} />
+            <span>Today's Routine</span>
+          </Link>
 
-          {/* Motivational Quote Pill */}
-          <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border border-emerald-500/25 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
-            <span className="text-xs font-medium text-slate-200 italic">
-              "Small steps lead to big changes."
-            </span>
-            <div className="p-1 rounded-lg bg-emerald-500/20 text-emerald-400">
-              <TrendingUp className="w-3.5 h-3.5" />
-            </div>
-          </div>
+          <Link
+            to="/app/tasks"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-xs font-medium text-white transition-colors duration-150 ease-out"
+          >
+            <Plus size={14} strokeWidth={1.75} />
+            <span>New Task</span>
+          </Link>
         </div>
       </div>
 
-      {/* ── ROW 1: 4 METRIC CARDS ─────────────────────────────────────────── */}
+      {/* ── SECTION 2: KEY METRIC STATS (Rule 4: One surface per section, Rule 5: label/value 2-4px apart) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Tasks */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-sky-500/30 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/20 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
-              <CheckSquare className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              ↑ +2%
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {totalTasksCount}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              Total Tasks
+        {/* Metric 1 */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Total Tasks</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <CheckSquare size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-sky-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 16 Q 30 14, 50 8 T 100 4" />
-              <path d="M0 16 Q 30 14, 50 8 T 100 4 L 100 20 L 0 20 Z" className="fill-sky-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">{totalTasksCount}</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">+2% vs yesterday</span>
           </div>
         </div>
 
-        {/* Card 2: Completed */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              ↑ +12%
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {completedTasksCount}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              Completed
+        {/* Metric 2 */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Completed</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <CheckCircle2 size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-emerald-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 14 Q 25 18, 55 10 T 100 3" />
-              <path d="M0 14 Q 25 18, 55 10 T 100 3 L 100 20 L 0 20 Z" className="fill-emerald-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">{completedTasksCount}</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">+12% rate</span>
           </div>
         </div>
 
-        {/* Card 3: Study Time */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-amber-500/30 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)]">
-          <div className="flex items-start justify-between">
-            <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-              <Clock className="w-5 h-5" />
-            </div>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              ↑ +20%
-            </span>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-3xl font-extrabold text-white tracking-tight">
-              {stats.studyHours}
-            </div>
-            <div className="text-xs font-medium text-slate-400 mt-0.5">
-              Study Time
+        {/* Metric 3 */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Study Time</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <Clock size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Glowing bottom wave line */}
-          <div className="mt-3 h-6 w-full -mb-2">
-            <svg viewBox="0 0 100 20" className="w-full h-full stroke-amber-400 fill-none" strokeWidth="2.5" strokeLinecap="round">
-              <path d="M0 17 Q 35 15, 60 7 T 100 2" />
-              <path d="M0 17 Q 35 15, 60 7 T 100 2 L 100 20 L 0 20 Z" className="fill-amber-500/10 stroke-none" />
-            </svg>
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">4h 30m</span>
+            <span className="text-xs font-medium text-emerald-600 ml-2">+20% vs goal</span>
           </div>
         </div>
 
-        {/* Card 4: Habit Streak */}
-        <div className="p-5 rounded-2xl bg-[#10172B]/90 border border-white/[0.07] relative overflow-hidden group hover:border-purple-500/30 transition-all duration-300 shadow-[0_4px_25px_rgba(0,0,0,0.3)] flex items-center justify-between">
-          <div>
-            <div className="p-2.5 w-fit rounded-xl bg-orange-500/15 text-orange-400 border border-orange-500/20 shadow-[0_0_15px_rgba(249,115,22,0.25)]">
-              <Flame className="w-5 h-5" />
-            </div>
-
-            <div className="mt-4">
-              <div className="text-3xl font-extrabold text-white tracking-tight">
-                {stats.habitStreak}
-              </div>
-              <div className="text-xs font-medium text-slate-400 mt-0.5">
-                Habit Streak
-              </div>
+        {/* Metric 4 */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Habit Streak</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <Flame size={16} strokeWidth={1.75} />
             </div>
           </div>
-
-          {/* Mini vertical bar graph on right */}
-          <div className="flex items-end gap-1.5 h-16 pt-2">
-            <div className="w-2.5 h-6 rounded-t-md bg-purple-500/40" />
-            <div className="w-2.5 h-9 rounded-t-md bg-purple-500/60" />
-            <div className="w-2.5 h-8 rounded-t-md bg-purple-500/50" />
-            <div className="w-2.5 h-12 rounded-t-md bg-purple-500/80 shadow-[0_0_10px_rgba(168,85,247,0.5)]" />
-            <div className="w-2.5 h-14 rounded-t-md bg-gradient-to-t from-purple-600 to-indigo-400 shadow-[0_0_15px_rgba(147,51,234,0.7)]" />
+          <div className="mt-2">
+            <span className="text-2xl font-bold text-slate-900 tracking-tight">7 Days</span>
+            <span className="text-xs font-medium text-slate-500 ml-2">Consistent</span>
           </div>
         </div>
       </div>
 
-      {/* ── ROW 2: MAIN 3-COLUMN GRID ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* ── SECTION 3: MIDDLE SECTION (3 Columns, Rule 4: One surface per section, Rule 5: 24px+ apart) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Column 1: Today's Schedule (4 cols) */}
-        <div className="lg:col-span-4 p-5 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-blue-500/15 text-blue-400">
-                  <Calendar className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  Today's Schedule
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Clock size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Today's Schedule</h2>
               </div>
               <Link
                 to="/app/routine"
-                className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
               >
-                View All <ArrowRight className="w-3.5 h-3.5" />
+                <span>View all</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </Link>
             </div>
 
-            {/* Timeline Items */}
-            <div className="relative pl-3 space-y-4 my-2">
-              {/* Vertical timeline connector */}
-              <div className="absolute left-[17px] top-2 bottom-3 w-0.5 bg-gradient-to-b from-emerald-500 via-blue-500 to-indigo-500/30" />
-
+            {/* List separated by 1px dividers (Rule 4: No cards inside cards) */}
+            <div className="divide-y divide-slate-100">
               {scheduleItems.map((item) => {
-                const IconComponent = item.icon || Clock;
+                const IconComponent = item.icon;
                 return (
-                  <div key={item.id} className="relative flex items-center justify-between gap-3 group">
-                    <div className="flex items-center gap-3">
-                      {/* Timeline Dot */}
-                      <div className={`relative z-10 w-2.5 h-2.5 rounded-full ${item.dotColor} ring-4 ring-[#10172B] flex-shrink-0 shadow-[0_0_8px_currentColor]`} />
-
-                      <div>
-                        <div className="text-[11px] font-medium text-slate-400">
-                          {item.time}
-                        </div>
-                        <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                          <IconComponent className="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-400 transition-colors" />
-                          <span>{item.title}</span>
-                        </div>
+                  <div
+                    key={item.id}
+                    onClick={() => handleToggleScheduleStatus(item.id)}
+                    className="py-3 flex items-center justify-between cursor-pointer group hover:bg-slate-50/50 px-1 -mx-1 rounded-md transition-colors duration-150 ease-out"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
+                        <IconComponent size={14} strokeWidth={1.75} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-slate-900 truncate">{item.title}</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">{item.time}</p>
                       </div>
                     </div>
 
-                    {/* Status Pill Toggle */}
-                    <button
-                      onClick={() => handleToggleScheduleStatus(item.id)}
-                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full transition-all cursor-pointer ${
+                    {/* Actionable status badge only (Rule 3) */}
+                    <span
+                      className={`text-[10px] font-medium px-2 py-0.5 rounded border transition-colors duration-150 ease-out ${
                         item.status === 'Done'
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : item.status === 'Ongoing'
-                          ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30 animate-pulse shadow-[0_0_10px_rgba(59,130,246,0.3)]'
-                          : 'bg-slate-800 text-slate-400 border border-white/5 hover:border-white/10'
+                          ? 'bg-blue-50 text-blue-700 border-blue-200'
+                          : 'bg-slate-50 text-slate-600 border-slate-200'
                       }`}
                     >
-                      {item.status === 'Done' && 'Done ✓'}
-                      {item.status === 'Ongoing' && 'Ongoing 🔵'}
-                      {item.status === 'Upcoming' && 'Upcoming'}
-                    </button>
+                      {item.status}
+                    </span>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Quick Add Slot Footer */}
-          <div className="pt-3 border-t border-white/[0.04] mt-2">
-            <Link
-              to="/app/routine"
-              className="w-full py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.05] text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-center gap-2 transition-all"
-            >
-              <Plus className="w-3.5 h-3.5" /> Add Routine Slot
-            </Link>
-          </div>
+          <p className="text-[11px] text-slate-400 pt-3 border-t border-slate-100 mt-2">
+            Click any block to update its status.
+          </p>
         </div>
 
-        {/* Column 2: Productivity Overview Chart (5 cols) */}
-        <div className="lg:col-span-5 p-5 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+        {/* Column 2: Productivity Overview Bar Chart (5 cols) */}
+        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            {/* Header + Time Range Toggles */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-purple-500/15 text-purple-400">
-                  <TrendingUp className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  Productivity Overview
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <TrendingUp size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Productivity Overview</h2>
               </div>
 
-              {/* Range Filters */}
-              <div className="flex items-center p-1 rounded-xl bg-[#090D17] border border-white/[0.05]">
+              {/* Segmented control (Rule 6: nested corners) */}
+              <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px]">
                 {['7D', '30D', '1Y'].map((range) => (
                   <button
                     key={range}
                     onClick={() => setChartRange(range)}
-                    className={`px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`px-2.5 py-0.5 rounded-md font-medium transition-colors duration-150 ease-out ${
                       chartRange === range
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900'
                     }`}
                   >
                     {range}
@@ -730,273 +432,173 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* Custom Interactive SVG / Canvas Chart */}
-            <div className="relative pt-6 pb-2">
-              {/* Floating Tooltip Pill for Active / Peak Bar (Friday 6.5h) */}
-              <div
-                className="absolute z-20 px-2.5 py-1 rounded-lg bg-[#0F1528] border border-purple-500/40 text-white text-xs font-bold shadow-[0_0_15px_rgba(147,51,234,0.4)] flex items-center gap-1 transition-all pointer-events-none"
-                style={{
-                  left: `calc(${hoveredBar * 14.28}% + 12px)`,
-                  top: '-4px',
-                  transform: 'translateX(-50%)',
-                }}
-              >
-                <span>{chartData[hoveredBar]?.label || '6.5h'}</span>
-              </div>
+            {/* Clean Monochromatic Bar Chart (Rule 1: No glows/gradients) */}
+            <div className="pt-6 pb-2">
+              <div className="h-44 flex items-end justify-between gap-3 px-2">
+                {productivityBars.map((bar, idx) => {
+                  const maxHours = 7;
+                  const heightPercent = Math.min(100, Math.round((bar.hours / maxHours) * 100));
+                  const isHovered = hoveredBar === idx;
 
-              {/* Horizontal Grid lines */}
-              <div className="space-y-4 text-[10px] text-slate-500 font-mono">
-                {['8h', '6h', '4h', '2h', '0h'].map((h) => (
-                  <div key={h} className="flex items-center gap-2">
-                    <span className="w-4">{h}</span>
-                    <div className="flex-1 border-b border-dashed border-white/[0.05]" />
-                  </div>
-                ))}
-              </div>
-
-              {/* Vertical Bars */}
-              <div className="absolute inset-x-6 bottom-6 top-8 flex items-end justify-between px-2">
-                {chartData.map((item, index) => {
-                  const heightPercent = (item.hours / 8) * 100;
-                  const isHovered = hoveredBar === index;
                   return (
                     <div
-                      key={item.day}
-                      onMouseEnter={() => setHoveredBar(index)}
-                      className="flex flex-col items-center group cursor-pointer h-full justify-end"
+                      key={bar.day}
+                      onMouseEnter={() => setHoveredBar(idx)}
+                      className="flex-1 flex flex-col items-center h-full justify-end cursor-pointer group"
                     >
-                      {/* Bar container */}
-                      <div className="w-5 sm:w-6 bg-slate-800/40 rounded-t-xl relative overflow-hidden flex items-end">
+                      {/* Tooltip on active */}
+                      <div
+                        className={`text-[10px] font-medium text-slate-700 mb-1 transition-opacity duration-150 ease-out ${
+                          isHovered ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      >
+                        {bar.hours}h
+                      </div>
+
+                      <div className="w-full max-w-[28px] h-full flex items-end">
                         <div
                           style={{ height: `${heightPercent}%` }}
-                          className={`w-full rounded-t-xl transition-all duration-300 ${
-                            isHovered || item.isPeak
-                              ? 'bg-gradient-to-t from-blue-600 via-indigo-500 to-purple-400 shadow-[0_0_15px_rgba(139,92,246,0.6)]'
-                              : 'bg-gradient-to-t from-blue-700/70 to-indigo-500/70 group-hover:from-blue-600 group-hover:to-purple-400'
+                          className={`w-full rounded-t transition-colors duration-150 ease-out ${
+                            isHovered
+                              ? 'bg-[#0f172a]'
+                              : 'bg-slate-200 group-hover:bg-slate-300'
                           }`}
                         />
                       </div>
+
+                      <span className="text-[11px] text-slate-500 mt-2 font-medium">{bar.day}</span>
                     </div>
                   );
                 })}
               </div>
-
-              {/* Day Labels */}
-              <div className="flex items-center justify-between px-8 mt-2 text-[11px] font-semibold text-slate-400">
-                {chartData.map((item, index) => (
-                  <span
-                    key={item.day}
-                    className={`cursor-pointer transition-colors ${
-                      hoveredBar === index ? 'text-white font-bold' : ''
-                    }`}
-                    onClick={() => setHoveredBar(index)}
-                  >
-                    {item.day}
-                  </span>
-                ))}
-              </div>
             </div>
+          </div>
+
+          <div className="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100 mt-2">
+            <span>Peak Focus: Friday (6.5 hrs)</span>
+            <span className="font-medium text-slate-900">Total: 27.0 hrs</span>
           </div>
         </div>
 
-        {/* Column 3: Mini Month Calendar (3 cols) */}
-        <div className="lg:col-span-3 p-5 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+        {/* Column 3: Mini Calendar (3 cols) */}
+        <div className="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-purple-400" />
-                <h3 className="text-xs font-bold text-white tracking-wide">
-                  {currentMonthYear}
-                </h3>
-              </div>
-              <div className="flex items-center gap-1 text-slate-400">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h2 className="text-xs font-semibold text-slate-900">{currentMonthYear}</h2>
+              <div className="flex items-center gap-1">
                 <button
-                  onClick={() => setCurrentMonthYear('October 2025')}
-                  className="p-1 rounded-lg hover:bg-white/5 hover:text-white"
+                  onClick={() => setSelectedDate((d) => Math.max(1, d - 1))}
+                  className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <ChevronLeft size={14} strokeWidth={1.75} />
                 </button>
                 <button
-                  onClick={() => setCurrentMonthYear('November 2025')}
-                  className="p-1 rounded-lg hover:bg-white/5 hover:text-white"
+                  onClick={() => setSelectedDate((d) => Math.min(30, d + 1))}
+                  className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors duration-150 ease-out"
                 >
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight size={14} strokeWidth={1.75} />
                 </button>
               </div>
             </div>
 
-            {/* Weekday Row */}
-            <div className="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-2">
-              <span>Mon</span>
-              <span>Tue</span>
-              <span>Wed</span>
-              <span>Thu</span>
-              <span>Fri</span>
-              <span>Sat</span>
-              <span>Sun</span>
-            </div>
-
-            {/* Calendar Days Grid */}
-            <div className="grid grid-cols-7 gap-y-1 text-center text-xs">
-              {/* Previous month grey days */}
-              <span className="text-slate-600 py-1">27</span>
-              <span className="text-slate-600 py-1">28</span>
-              {/* Day 29 highlighted in glowing purple ring like in screenshot */}
-              <div className="flex flex-col items-center justify-center">
-                <span
-                  onClick={() => setSelectedDate(29)}
-                  className={`w-6 h-6 rounded-full flex items-center justify-center font-bold cursor-pointer transition-all ${
-                    selectedDate === 29
-                      ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-[0_0_12px_rgba(139,92,246,0.7)]'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  29
+            {/* Days Grid */}
+            <div className="grid grid-cols-7 gap-1 text-center pt-3">
+              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => (
+                <span key={i} className="text-[10px] font-medium text-slate-400 py-1">
+                  {day}
                 </span>
-              </div>
-              <span className="text-slate-600 py-1">30</span>
-              <span className="text-slate-600 py-1">31</span>
-              <span className="text-slate-300 py-1 cursor-pointer hover:text-white">1</span>
-              <span className="text-slate-300 py-1 cursor-pointer hover:text-white">2</span>
+              ))}
 
-              {/* Week 2 */}
-              <span className="text-slate-300 py-1">3</span>
-              <span className="text-slate-300 py-1">4</span>
-              <span className="text-slate-300 py-1">5</span>
-              <span className="text-slate-300 py-1">6</span>
-              <span className="text-slate-300 py-1">7</span>
-              <span className="text-slate-300 py-1">8</span>
-              <span className="text-slate-300 py-1">9</span>
+              {[
+                27, 28, 29, 30, 31, 1, 2,
+                3, 4, 5, 6, 7, 8, 9,
+                10, 11, 12, 13, 14, 15, 16,
+                17, 18, 19, 20, 21, 22, 23,
+                24, 25, 26, 27, 28, 29, 30,
+              ].map((dayNum, idx) => {
+                const isSelected = dayNum === selectedDate && idx >= 28;
+                const isCurrentMonth = idx >= 5 && idx <= 34;
 
-              {/* Week 3 */}
-              <span className="text-slate-300 py-1">10</span>
-              <span className="text-slate-300 py-1">11</span>
-              <span className="text-slate-300 py-1">12</span>
-              <span className="text-slate-300 py-1">13</span>
-              <span className="text-slate-300 py-1">14</span>
-              <span className="text-slate-300 py-1">15</span>
-              <span className="text-slate-300 py-1">16</span>
-
-              {/* Week 4 */}
-              <span className="text-slate-300 py-1">17</span>
-              <span className="text-slate-300 py-1">18</span>
-              <span className="text-slate-300 py-1">19</span>
-              <span className="text-slate-300 py-1">20</span>
-              <span className="text-slate-300 py-1">21</span>
-              <span className="text-slate-300 py-1">22</span>
-              <span className="text-slate-300 py-1">23</span>
-
-              {/* Week 5 with dots under active dates */}
-              <div className="flex flex-col items-center">
-                <span className="text-slate-300">24</span>
-                <span className="w-1 h-1 rounded-full bg-amber-400 mt-0.5" />
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-slate-300">25</span>
-                <span className="w-1 h-1 rounded-full bg-cyan-400 mt-0.5" />
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-slate-300">26</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-slate-300">27</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-slate-300">28</span>
-                <span className="w-1 h-1 rounded-full bg-blue-400 mt-0.5" />
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="w-6 h-6 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center shadow-[0_0_10px_rgba(147,51,234,0.6)]">
-                  29
-                </span>
-                <span className="w-1 h-1 rounded-full bg-purple-400 mt-0.5" />
-              </div>
-              <div className="flex flex-col items-center">
-                <span className="text-slate-300">30</span>
-              </div>
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => isCurrentMonth && setSelectedDate(dayNum)}
+                    className={`h-7 w-7 mx-auto rounded-full text-xs flex items-center justify-center font-medium transition-colors duration-150 ease-out ${
+                      isSelected
+                        ? 'bg-[#0f172a] text-white font-semibold'
+                        : isCurrentMonth
+                        ? 'text-slate-700 hover:bg-slate-100'
+                        : 'text-slate-300'
+                    }`}
+                  >
+                    {dayNum}
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          <div className="text-[11px] text-slate-500 pt-3 border-t border-slate-100 mt-2 text-center">
+            Today is Nov 29, 2025
           </div>
         </div>
       </div>
 
-      {/* ── ROW 3: BOTTOM 3-COLUMN GRID ───────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Column 1: Pending Tasks (4 cols) */}
-        <div className="lg:col-span-4 p-5 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+      {/* ── SECTION 4: BOTTOM ROW (Tasks, Habits, AI Assistant) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Column 1: Pending Tasks (4 cols, Rule 4: No cards inside cards, 1px dividers) */}
+        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-blue-500/15 text-blue-400">
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  Pending Tasks
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <CheckSquare size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Pending Tasks</h2>
               </div>
               <Link
                 to="/app/tasks"
-                className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
               >
-                View All <ArrowRight className="w-3.5 h-3.5" />
+                <span>View all</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </Link>
             </div>
 
-            {/* Task Items */}
-            <div className="space-y-3">
+            {/* List with 1px dividers */}
+            <div className="divide-y divide-slate-100">
               {pendingTasks.map((task) => (
                 <div
                   key={task.id}
-                  className={`flex items-center justify-between p-2 rounded-xl transition-all ${
-                    task.completed
-                      ? 'opacity-40 line-through'
-                      : 'hover:bg-white/[0.03]'
-                  }`}
+                  onClick={() => handleToggleTask(task.id)}
+                  className="py-3 flex items-center justify-between cursor-pointer group hover:bg-slate-50/50 px-1 -mx-1 rounded-md transition-colors duration-150 ease-out"
                 >
-                  <div className="flex items-center gap-3">
-                    {/* Circle Checkbox */}
+                  <div className="flex items-center gap-3 min-w-0">
                     <button
-                      onClick={() => handleToggleTask(task.id)}
-                      className={`w-4 h-4 rounded-full border flex items-center justify-center transition-all ${
-                        task.completed
-                          ? 'border-emerald-400 bg-emerald-500 text-white'
-                          : 'border-slate-500 hover:border-purple-400'
-                      }`}
+                      type="button"
+                      className="text-slate-400 group-hover:text-slate-700 flex-shrink-0"
                     >
-                      {task.completed && <Check className="w-3 h-3" />}
+                      <Circle size={16} strokeWidth={1.75} />
                     </button>
-
-                    <span className="text-xs font-semibold text-slate-200">
-                      {task.title}
-                    </span>
+                    <span className="text-xs font-medium text-slate-900 truncate">{task.title}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    {/* Priority Badge */}
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
                         task.priority === 'High'
-                          ? 'bg-rose-500/15 text-rose-400 border border-rose-500/25'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
                           : task.priority === 'Medium'
-                          ? 'bg-amber-500/15 text-amber-400 border border-amber-500/25'
-                          : 'bg-blue-500/15 text-blue-400 border border-blue-500/25'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-slate-50 text-slate-600 border-slate-200'
                       }`}
                     >
                       {task.priority}
                     </span>
-
-                    {/* Due Date */}
-                    <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-slate-500" />
-                      {task.due}
-                    </span>
+                    <span className="text-[10px] text-slate-400">{task.due}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Inline Quick Add Task Field */}
             {showAddTask && (
               <form onSubmit={handleQuickAddTask} className="mt-3">
                 <input
@@ -1005,113 +607,112 @@ export default function Dashboard() {
                   value={newTaskInput}
                   onChange={(e) => setNewTaskInput(e.target.value)}
                   placeholder="Task title (press Enter to save)..."
-                  className="w-full bg-[#141B33] text-xs text-white placeholder-slate-400 px-3 py-2 rounded-xl border border-purple-500/40 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  className="w-full bg-[#f4f5f8] text-xs text-slate-900 placeholder-slate-400 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:bg-white focus:border-slate-400 transition-colors duration-150 ease-out"
                 />
               </form>
             )}
           </div>
 
-          {/* Quick Add Button */}
-          <div className="pt-3 border-t border-white/[0.04] mt-2">
+          <div className="pt-3 border-t border-slate-100 mt-2">
             <button
               onClick={() => setShowAddTask(!showAddTask)}
-              className="w-full py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.05] text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-center gap-2 transition-all"
+              className="w-full py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center justify-center gap-2 transition-colors duration-150 ease-out"
             >
-              <Plus className="w-3.5 h-3.5" />
-              {showAddTask ? 'Cancel' : 'Add New Task'}
+              <Plus size={14} strokeWidth={1.75} />
+              <span>{showAddTask ? 'Cancel' : 'Add New Task'}</span>
             </button>
           </div>
         </div>
 
         {/* Column 2: Habit Tracker (3 cols) */}
-        <div className="lg:col-span-3 p-5 rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl flex flex-col justify-between">
+        <div className="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1.5 rounded-lg bg-orange-500/15 text-orange-400">
-                  <Flame className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-bold text-white tracking-wide">
-                  Habit Tracker
-                </h3>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Flame size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">Habit Consistency</h2>
               </div>
               <Link
                 to="/app/habits"
-                className="text-xs font-semibold text-orange-400 hover:text-orange-300 flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
               >
-                View All <ArrowRight className="w-3.5 h-3.5" />
+                <span>View all</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
               </Link>
             </div>
 
-            {/* 3 Circular SVG Progress Rings */}
-            <div className="grid grid-cols-3 gap-2 py-4">
+            {/* Habit Progress Bars (Rule 1 & Rule 5: label & value 2-4px apart, 8-12px between items) */}
+            <div className="py-4 space-y-4">
               {habitsProgress.map((habit) => (
-                <CircularProgress
+                <div
                   key={habit.id}
-                  percentage={habit.percentage}
-                  label={habit.label}
-                  color={habit.color}
                   onClick={() => handleHabitClick(habit.id)}
-                />
+                  className="cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="font-medium text-slate-800">{habit.label}</span>
+                    <span className="font-semibold text-slate-900">{habit.percentage}%</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      style={{ width: `${habit.percentage}%` }}
+                      className="h-full bg-[#0f172a] rounded-full transition-all duration-200 ease-out"
+                    />
+                  </div>
+                </div>
               ))}
             </div>
           </div>
 
-          <p className="text-[11px] text-center text-slate-500 font-medium">
-            Tap any ring to check-in for today
+          <p className="text-[11px] text-center text-slate-400 pt-3 border-t border-slate-100 mt-2">
+            Click any habit to record check-in
           </p>
         </div>
 
-        {/* Column 3: AI Assistant Interactive Widget (5 cols) */}
-        <div className="lg:col-span-5 p-5 rounded-3xl bg-gradient-to-br from-[#121832] via-[#0E1428] to-[#14132C] border border-purple-500/25 shadow-[0_0_30px_rgba(147,51,234,0.15)] flex flex-col justify-between relative overflow-hidden">
-          {/* Subtle background glow */}
-          <div className="absolute top-0 right-0 w-32 h-32 bg-purple-600/15 rounded-full blur-2xl pointer-events-none" />
-
+        {/* Column 3: AI Assistant Widget (5 cols, Rule 1: No cartoon mascot or multi-color gradients) */}
+        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            {/* Header + Robot Mascot in top row */}
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400" />
-                  <h3 className="text-sm font-bold text-white tracking-wide">
-                    AI Assistant
-                  </h3>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1">Try saying...</p>
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Sparkles size={16} strokeWidth={1.75} className="text-slate-700" />
+                <h2 className="text-xs font-semibold text-slate-900">AI Assistant</h2>
               </div>
-
-              {/* 3D Robot Mascot */}
-              <RobotMascot className="w-16 h-16" />
+              <Link
+                to="/app/assistant"
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors duration-150 ease-out"
+              >
+                <span>Full Chat</span>
+                <ChevronRight size={14} strokeWidth={1.75} />
+              </Link>
             </div>
 
-            {/* Quick Action Prompt Chips */}
-            <div className="flex flex-wrap gap-2 mt-3">
+            {/* Quick Action Suggestion Chips */}
+            <div className="flex flex-wrap gap-1.5 mt-3">
               {[
-                'Create my timetable for tomorrow',
-                'Show my pending tasks',
-                'Find a new time for my workout',
+                'Create timetable for tomorrow',
+                'Show pending tasks',
+                'Reschedule workout',
               ].map((chip) => (
                 <button
                   key={chip}
                   onClick={() => handleAiSubmit(chip)}
-                  className="px-3 py-1.5 rounded-xl bg-[#141B35]/90 hover:bg-purple-600/20 border border-purple-500/20 hover:border-purple-500/40 text-[11px] font-medium text-slate-300 hover:text-white transition-all text-left shadow-sm"
+                  className="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-50 text-[11px] font-medium text-slate-700 transition-colors duration-150 ease-out"
                 >
                   {chip}
                 </button>
               ))}
             </div>
 
-            {/* AI Response Bubble if available */}
+            {/* Response Bubble */}
             {aiResponse && (
-              <div className="mt-3 p-3 rounded-2xl bg-purple-950/40 border border-purple-500/30 text-xs text-purple-200 animate-slide-up">
+              <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800">
                 {aiResponse}
               </div>
             )}
           </div>
 
-          {/* Interactive Chat Input Bar at bottom */}
-          <div className="mt-4 pt-2">
+          {/* Interactive Chat Input Bar */}
+          <div className="mt-4 pt-3 border-t border-slate-100">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -1121,33 +722,35 @@ export default function Dashboard() {
             >
               <button
                 type="button"
-                onClick={handleMicClick}
-                className={`absolute left-3 p-1 rounded-lg text-slate-400 hover:text-white transition-colors ${
-                  isListening ? 'text-rose-400 animate-pulse' : ''
+                onClick={() => {
+                  setIsListening(true);
+                  setTimeout(() => {
+                    setIsListening(false);
+                    setAiInput('Create my timetable for tomorrow with 2 hours Java study');
+                  }, 1200);
+                }}
+                className={`absolute left-3 text-slate-400 hover:text-slate-700 transition-colors duration-150 ease-out ${
+                  isListening ? 'text-rose-500' : ''
                 }`}
                 title="Voice Input"
               >
-                <Mic className="w-4 h-4" />
+                <Mic size={16} strokeWidth={1.75} />
               </button>
 
               <input
                 type="text"
                 value={aiInput}
                 onChange={(e) => setAiInput(e.target.value)}
-                placeholder={isListening ? 'Listening...' : 'Ask anything...'}
-                className="w-full bg-[#12182F] text-slate-100 placeholder-slate-400 text-xs pl-10 pr-11 py-2.5 rounded-2xl border border-white/[0.08] focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/20 outline-none transition-all shadow-inner"
+                placeholder={isListening ? 'Listening...' : 'Ask anything or command a schedule change...'}
+                className="w-full bg-[#f4f5f8] text-slate-900 placeholder-slate-400 text-xs pl-9 pr-10 py-2.5 rounded-lg border border-slate-200 focus:border-slate-400 focus:bg-white focus:outline-none transition-colors duration-150 ease-out"
               />
 
               <button
                 type="submit"
                 disabled={aiLoading}
-                className="absolute right-2 p-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-[0_0_12px_rgba(139,92,246,0.4)] transition-all disabled:opacity-50"
+                className="absolute right-2 p-1.5 rounded-md bg-[#0f172a] hover:bg-slate-800 text-white transition-colors duration-150 ease-out disabled:opacity-50"
               >
-                {aiLoading ? (
-                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <Send className="w-3.5 h-3.5" />
-                )}
+                <Send size={14} strokeWidth={1.75} />
               </button>
             </form>
           </div>

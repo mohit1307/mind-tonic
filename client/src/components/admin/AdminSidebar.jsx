@@ -2,25 +2,25 @@ import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Brain,
-  LayoutGrid,
+  LayoutDashboard,
   Users,
-  BarChart3,
+  BarChart2,
   Settings,
   FileText,
-  Zap,
-  ChevronDown,
   LogOut,
-  ExternalLink,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   X,
+  ExternalLink,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import api from '../../services/api';
 
 const ADMIN_NAV_ITEMS = [
-  { name: 'Admin', path: '/admin', icon: LayoutGrid, end: true },
+  { name: 'Dashboard', path: '/admin', icon: LayoutDashboard, end: true },
   { name: 'Users', path: '/admin/users', icon: Users },
-  { name: 'Analytics', path: '/admin/analytics', icon: BarChart3 },
+  { name: 'Analytics', path: '/admin/analytics', icon: BarChart2 },
   { name: 'Settings', path: '/admin/settings', icon: Settings },
   { name: 'Logs', path: '/admin/logs', icon: FileText },
 ];
@@ -31,22 +31,20 @@ export default function AdminSidebar({
   mobileOpen,
   setMobileOpen,
 }) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
-  const [dbStatus, setDbStatus] = useState({ online: true, text: 'Supabase Online' });
+  const [systemOnline, setSystemOnline] = useState(true);
 
   useEffect(() => {
     async function checkHealth() {
       try {
-        const res = await fetch('http://localhost:5000/api/health').then((r) => r.json());
-        if (res.success && res.database?.connected) {
-          setDbStatus({ online: true, text: 'Supabase Online' });
-        } else {
-          setDbStatus({ online: true, text: 'System Online' });
+        const res = await api.get('/health');
+        if (res?.success) {
+          setSystemOnline(true);
         }
       } catch {
-        setDbStatus({ online: true, text: 'System Online' });
+        setSystemOnline(false);
       }
     }
     checkHealth();
@@ -58,32 +56,30 @@ export default function AdminSidebar({
   };
 
   const navContent = (
-    <div className="flex flex-col h-full bg-[#0B0F19] border-r border-white/[0.06] select-none text-slate-300">
+    <div className="flex flex-col h-full bg-white border-r border-slate-200 select-none text-slate-600">
       {/* Brand Header */}
       <div
         className={`flex items-center ${
           collapsed ? 'justify-center px-2' : 'justify-between px-5'
-        } h-20 border-b border-white/[0.04] relative`}
+        } h-16 border-b border-slate-200 relative`}
       >
         <NavLink
           to="/admin"
-          className={`flex items-center gap-3 group ${
+          className={`flex items-center gap-3 ${
             collapsed ? 'justify-center' : 'min-w-0 flex-1'
           }`}
           onClick={() => setMobileOpen(false)}
         >
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-blue-500 p-0.5 shadow-[0_0_20px_rgba(139,92,246,0.4)] flex-shrink-0 flex items-center justify-center transition-transform group-hover:scale-105">
-            <div className="w-full h-full bg-[#0B0F19]/60 backdrop-blur-sm rounded-[14px] flex items-center justify-center">
-              <Brain className="w-5 h-5 text-purple-400" />
-            </div>
+          <div className="w-8 h-8 rounded-lg bg-[#0f172a] text-white flex-shrink-0 flex items-center justify-center">
+            <Brain size={18} strokeWidth={1.75} />
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <div className="font-bold text-base text-white tracking-tight leading-tight truncate">
+              <div className="font-semibold text-sm text-slate-900 leading-tight truncate">
                 Mind Tonic
               </div>
-              <div className="text-[10px] text-purple-400 font-semibold tracking-wider uppercase truncate">
-                Admin Control
+              <div className="text-[11px] text-slate-400 font-normal truncate uppercase tracking-wide">
+                Admin Console
               </div>
             </div>
           )}
@@ -92,27 +88,27 @@ export default function AdminSidebar({
         {/* Mobile close */}
         <button
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5"
+          className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
         >
-          <X className="w-5 h-5" />
+          <X size={18} strokeWidth={1.75} />
         </button>
 
         {/* Desktop collapse toggle */}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className={`hidden lg:flex items-center justify-center transition-all ${
+          className={`hidden lg:flex items-center justify-center transition-colors duration-150 ease-out ${
             collapsed
-              ? 'absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#182038] hover:bg-purple-600 border border-white/20 text-slate-300 hover:text-white shadow-[0_2px_10px_rgba(0,0,0,0.5)] hover:scale-110 z-50'
-              : 'p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5'
+              ? 'absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm z-50'
+              : 'p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100'
           }`}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-4 h-4" />}
+          {collapsed ? <ChevronRight size={14} strokeWidth={1.75} /> : <ChevronLeft size={16} strokeWidth={1.75} />}
         </button>
       </div>
 
       {/* Navigation Links */}
-      <div className="flex-1 py-5 px-3 space-y-1.5 overflow-y-auto scrollbar-hide">
+      <div className="flex-1 py-4 px-3 space-y-1 overflow-y-auto scrollbar-hide">
         {ADMIN_NAV_ITEMS.map((item) => {
           const IconComponent = item.icon;
           return (
@@ -122,26 +118,25 @@ export default function AdminSidebar({
               end={item.end}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) => `
-                flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium
-                transition-all duration-200 group relative
+                flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium
+                transition-colors duration-150 ease-out relative group
                 ${
                   isActive
-                    ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-[0_0_25px_rgba(79,70,229,0.45)]'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                    ? 'bg-[#0f172a] text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }
                 ${collapsed ? 'justify-center px-2' : ''}
               `}
               title={collapsed ? item.name : undefined}
             >
-              <IconComponent className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" />
+              <IconComponent size={18} strokeWidth={1.75} className="flex-shrink-0" />
 
               {!collapsed && (
-                <span className="truncate flex-1 tracking-wide">{item.name}</span>
+                <span className="truncate flex-1 tracking-normal">{item.name}</span>
               )}
 
-              {/* Tooltip on collapsed desktop view */}
               {collapsed && (
-                <div className="hidden group-hover:block absolute left-full ml-3 px-3 py-1.5 rounded-xl bg-[#13192B] text-slate-100 text-xs font-medium whitespace-nowrap z-50 shadow-2xl border border-white/10 pointer-events-none">
+                <div className="hidden group-hover:block absolute left-full ml-2 px-2.5 py-1 rounded-md bg-[#0f172a] text-white text-xs font-medium whitespace-nowrap z-50 shadow-md pointer-events-none">
                   {item.name}
                 </div>
               )}
@@ -153,62 +148,60 @@ export default function AdminSidebar({
       {/* System Status Pill */}
       {!collapsed && (
         <div className="px-3 pb-3">
-          <div className="p-3 rounded-2xl bg-[#10162B] border border-white/[0.06] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-xs font-semibold text-slate-200">{dbStatus.text}</span>
-            </div>
-            <div className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+          <div className="p-2.5 rounded-lg border border-slate-200 bg-[#f4f5f8] flex items-center justify-between text-xs">
+            <span className="text-slate-600 font-medium">System Status</span>
+            <span className="flex items-center gap-1.5 text-slate-900 font-medium">
+              <span className={`w-2 h-2 rounded-full ${systemOnline ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+              {systemOnline ? 'Online' : 'Degraded'}
+            </span>
           </div>
         </div>
       )}
 
-      {/* Admin Profile Footer */}
-      <div className="p-3 border-t border-white/[0.04] bg-[#090D17]">
+      {/* Admin User Footer */}
+      <div className="p-3 border-t border-slate-200 bg-white">
         <div className="relative">
           <button
             onClick={() => setAdminMenuOpen(!adminMenuOpen)}
-            className={`w-full flex items-center gap-3 p-2 rounded-xl hover:bg-white/[0.05] transition-colors text-left ${
+            className={`w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 transition-colors duration-150 ease-out text-left ${
               collapsed ? 'justify-center p-1' : ''
             }`}
           >
-            {/* AD Avatar */}
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-500 p-0.5 shadow-[0_0_15px_rgba(139,92,246,0.35)] flex-shrink-0">
-              <div className="w-full h-full rounded-full bg-[#13192B] flex items-center justify-center text-white font-bold text-xs">
-                AD
-              </div>
+            <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
+              AD
             </div>
 
             {!collapsed && (
               <>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-white truncate">Admin</p>
-                  <p className="text-[10px] text-purple-400 truncate font-medium">Administrator</p>
+                  <p className="text-xs font-semibold text-slate-900 truncate">
+                    Administrator
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate">Platform Master</p>
                 </div>
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown size={14} strokeWidth={1.75} className="text-slate-400" />
               </>
             )}
           </button>
 
-          {/* Admin Popover Menu */}
           {adminMenuOpen && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 rounded-2xl bg-[#13192B] border border-white/10 p-1.5 shadow-2xl z-50 animate-slide-up">
+            <div className="absolute bottom-full left-0 right-0 mb-1 rounded-lg bg-white border border-slate-200 p-1 shadow-lg z-50">
               <button
                 onClick={() => {
                   setAdminMenuOpen(false);
                   navigate('/app/dashboard');
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-md transition-colors duration-150 ease-out"
               >
-                <ExternalLink className="w-4 h-4 text-blue-400" />
-                Go to Website App
+                <ExternalLink size={14} strokeWidth={1.75} />
+                <span>Go to Student App</span>
               </button>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl transition-colors mt-1"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-md transition-colors duration-150 ease-out mt-1"
               >
-                <LogOut className="w-4 h-4" />
-                Sign Out
+                <LogOut size={14} strokeWidth={1.75} />
+                <span>Sign Out</span>
               </button>
             </div>
           )}
@@ -219,26 +212,23 @@ export default function AdminSidebar({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden lg:block fixed inset-y-0 left-0 z-30 transition-all duration-300 ease-in-out ${
+        className={`hidden lg:block fixed inset-y-0 left-0 z-30 transition-all duration-200 ease-out ${
           collapsed ? 'w-20' : 'w-64'
         }`}
       >
         {navContent}
       </aside>
 
-      {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm animate-fade-in"
+          className="lg:hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm"
         />
       )}
 
-      {/* Mobile Drawer */}
       <aside
-        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out ${
+        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 ease-out ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

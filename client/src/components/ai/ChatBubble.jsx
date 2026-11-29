@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Brain, User, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Brain, User, Volume2, VolumeX } from 'lucide-react';
 import ActionCard from './ActionCard';
 
 export default function ChatBubble({ message, onConfirmAction, onRejectAction }) {
@@ -31,29 +31,27 @@ export default function ChatBubble({ message, onConfirmAction, onRejectAction })
   };
 
   return (
-    <div className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''} animate-fade-in`}>
-      {/* Avatar */}
+    <div className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
+      {/* Avatar - Rule 1: One dark accent (#0f172a), no gradients */}
       <div
-        className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 shadow-glow-sm ${
-          isUser
-            ? 'bg-gradient-to-br from-secondary-500 to-accent-500 text-white'
-            : 'bg-gradient-to-br from-accent-500 to-secondary-500 text-white'
+        className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-white ${
+          isUser ? 'bg-[#0f172a]' : 'bg-slate-700'
         }`}
       >
-        {isUser ? <User className="w-4 h-4" /> : <Brain className="w-4 h-4" />}
+        {isUser ? <User size={14} strokeWidth={1.75} /> : <Brain size={14} strokeWidth={1.75} />}
       </div>
 
-      {/* Bubble Content */}
+      {/* Bubble Content - Rule 1 & Rule 6: nested corners */}
       <div
-        className={`max-w-xl rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+        className={`max-w-xl rounded-xl px-4 py-3 text-xs leading-relaxed ${
           isUser
-            ? 'bg-accent-600 text-white rounded-tr-none shadow-md'
-            : 'glass-card border border-white/10 text-slate-200 rounded-tl-none shadow-md'
+            ? 'bg-[#0f172a] text-white'
+            : 'bg-white border border-slate-200 text-slate-800'
         }`}
       >
         <div className="whitespace-pre-wrap">{message.content}</div>
 
-        {/* Action Card (if assistant message proposed a structured action) */}
+        {/* Action Card */}
         {!isUser && message.action && (
           <ActionCard
             action={message.action}
@@ -64,10 +62,8 @@ export default function ChatBubble({ message, onConfirmAction, onRejectAction })
 
         {/* Footer: Timestamp and TTS Speaker Button */}
         <div
-          className={`flex items-center justify-between text-2xs mt-2 pt-1 border-t ${
-            isUser
-              ? 'border-white/10 text-accent-200'
-              : 'border-white/5 text-slate-500'
+          className={`flex items-center justify-between text-[10px] mt-2 pt-1.5 border-t ${
+            isUser ? 'border-white/10 text-slate-300' : 'border-slate-100 text-slate-400'
           }`}
         >
           <span>
@@ -79,15 +75,15 @@ export default function ChatBubble({ message, onConfirmAction, onRejectAction })
           {!isUser && (
             <button
               onClick={handleSpeak}
-              className={`p-1 rounded-lg transition-colors flex items-center gap-1 ${
+              className={`p-1 rounded transition-colors duration-150 ease-out flex items-center gap-1 ${
                 isSpeaking
-                  ? 'text-accent-400 bg-accent-500/20'
-                  : 'text-slate-500 hover:text-white hover:bg-white/5'
+                  ? 'text-[#0f172a] bg-slate-100'
+                  : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
               }`}
               title={isSpeaking ? 'Stop speaking' : 'Read aloud'}
             >
-              {isSpeaking ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-              <span className="text-[10px]">{isSpeaking ? 'Stop' : 'Listen'}</span>
+              {isSpeaking ? <VolumeX size={12} strokeWidth={1.75} /> : <Volume2 size={12} strokeWidth={1.75} />}
+              <span>{isSpeaking ? 'Stop' : 'Listen'}</span>
             </button>
           )}
         </div>

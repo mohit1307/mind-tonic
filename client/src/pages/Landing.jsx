@@ -7,9 +7,7 @@ import {
   BarChart3,
   Clock,
   Target,
-  Sparkles,
   ArrowRight,
-  Zap,
   Shield,
   Layers,
 } from 'lucide-react';
@@ -20,49 +18,37 @@ const features = [
     icon: Calendar,
     title: 'Smart Timetable',
     description:
-      'AI generates your optimal daily schedule by understanding your commitments, priorities, and preferences.',
-    color: 'text-secondary-400',
-    bg: 'bg-secondary-500/10',
+      'Engine generates your optimal daily schedule by understanding college commitments, tasks, and preferences.',
   },
   {
     icon: Bot,
     title: 'AI Assistant',
     description:
-      'Natural-language commands to manage your day. Just say "Move my gym to 6 PM" and it\'s done.',
-    color: 'text-accent-400',
-    bg: 'bg-accent-500/10',
+      'Natural-language commands to manage your day. Quickly adapt routines, shift slots, and query tasks.',
   },
   {
     icon: Clock,
     title: 'Missed Task Recovery',
     description:
       'Missed something? The system finds the next available slot and suggests rescheduling automatically.',
-    color: 'text-warning-400',
-    bg: 'bg-warning-500/10',
   },
   {
     icon: Target,
     title: 'Habit Tracker',
     description:
-      'Build lasting habits with streak tracking, completion rates, and visual progress charts.',
-    color: 'text-success-400',
-    bg: 'bg-success-500/10',
+      'Build lasting habits with streak tracking, completion rates, and visual progress indicators.',
   },
   {
     icon: BarChart3,
     title: 'Deep Analytics',
     description:
       'Understand your productivity patterns with detailed weekly and monthly insights.',
-    color: 'text-cyan-400',
-    bg: 'bg-cyan-500/10',
   },
   {
     icon: Layers,
     title: 'All-in-One Platform',
     description:
-      'Tasks, habits, study sessions, documents, expenses — everything managed in one place.',
-    color: 'text-pink-400',
-    bg: 'bg-pink-500/10',
+      'Tasks, habits, study sessions, documents, expenses — everything managed in one single surface.',
   },
 ];
 
@@ -74,7 +60,7 @@ const steps = [
   },
   {
     step: '02',
-    title: 'AI generates your schedule',
+    title: 'System generates schedule',
     description: 'Our scheduling engine creates an optimized timetable respecting your priorities and deadlines.',
   },
   {
@@ -86,37 +72,37 @@ const steps = [
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-primary-950">
+    <div className="min-h-screen bg-[#f4f5f8] text-slate-900">
       {/* ─── Navbar ─── */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-primary-950/80 backdrop-blur-lg border-b border-white/5">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-500 to-secondary-500 flex items-center justify-center">
-                <Brain className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 rounded-lg bg-[#0f172a] flex items-center justify-center text-white">
+                <Brain size={18} strokeWidth={1.75} />
               </div>
-              <span className="text-lg font-bold text-white">
-                Mind <span className="gradient-text">Tonic</span>
+              <span className="text-base font-bold text-slate-900 tracking-tight">
+                Mind Tonic
               </span>
             </Link>
 
             <div className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-sm text-slate-400 hover:text-white transition-colors">
+              <a href="#features" className="text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors duration-150 ease-out">
                 Features
               </a>
-              <a href="#how-it-works" className="text-sm text-slate-400 hover:text-white transition-colors">
+              <a href="#how-it-works" className="text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors duration-150 ease-out">
                 How It Works
               </a>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <Link to="/login">
-                <Button variant="ghost" size="sm">
-                  Log In
+                <Button variant="secondary" size="sm">
+                  Sign In
                 </Button>
               </Link>
               <Link to="/register">
-                <Button size="sm" icon={Sparkles}>
+                <Button size="sm">
                   Get Started
                 </Button>
               </Link>
@@ -126,93 +112,75 @@ export default function Landing() {
       </nav>
 
       {/* ─── Hero Section ─── */}
-      <section className="relative pt-32 pb-20 px-4 overflow-hidden">
-        {/* Background gradient orbs */}
-        <div className="absolute top-20 left-1/4 w-96 h-96 bg-accent-500/20 rounded-full blur-[128px] pointer-events-none" />
-        <div className="absolute top-40 right-1/4 w-96 h-96 bg-secondary-500/15 rounded-full blur-[128px] pointer-events-none" />
-
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-500/10 border border-accent-500/20 text-accent-400 text-sm font-medium mb-8">
-            <Zap className="w-3.5 h-3.5" />
-            AI-Powered Productivity Platform
+      <section className="pt-32 pb-20 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold mb-6">
+            Intelligent Student & Routine Operating System
           </div>
 
-          {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white leading-tight mb-6">
-            Your Day,{' '}
-            <span className="gradient-text">Intelligently</span>
-            <br />
-            Organized
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-5">
+            Your Day, Intelligently Organized.
           </h1>
 
-          {/* Subheadline */}
-          <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Mind Tonic understands your schedule, generates optimal timetables,
-            tracks your habits, and adapts when plans change — all powered by AI.
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+            Mind Tonic understands your schedule, generates conflict-free timetables around college hours, tracks habits, and adapts when tasks run overtime.
           </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link to="/register">
-              <Button size="xl" icon={Sparkles} iconRight={ArrowRight}>
+              <Button size="lg" iconRight={ArrowRight}>
                 Start for Free
               </Button>
             </Link>
             <a href="#features">
-              <Button variant="secondary" size="xl">
-                See Features
+              <Button variant="secondary" size="lg">
+                Explore Features
               </Button>
             </a>
           </div>
 
-          {/* Social proof */}
-          <div className="mt-16 flex items-center justify-center gap-8 text-sm text-slate-500">
-            <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4" />
-              Secure & Private
+          <div className="mt-12 flex items-center justify-center gap-8 text-xs text-slate-500">
+            <div className="flex items-center gap-1.5">
+              <Shield size={16} strokeWidth={1.75} className="text-slate-700" />
+              Secure PostgreSQL Auth
             </div>
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4" />
-              AI-Powered
+            <div className="flex items-center gap-1.5">
+              <Bot size={16} strokeWidth={1.75} className="text-slate-700" />
+              Conflict-Free Engine
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              Free to Use
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 size={16} strokeWidth={1.75} className="text-slate-700" />
+              Always Open & Fast
             </div>
           </div>
         </div>
       </section>
 
       {/* ─── Features Section ─── */}
-      <section id="features" className="py-24 px-4">
+      <section id="features" className="py-16 px-4 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              Everything You Need to{' '}
-              <span className="gradient-text">Stay Productive</span>
+          <div className="text-center mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
+              Engineered for Focused Execution
             </h2>
-            <p className="text-slate-400 max-w-2xl mx-auto">
-              A comprehensive suite of tools designed to understand your workflow
-              and help you accomplish more.
+            <p className="text-xs text-slate-500 max-w-xl mx-auto">
+              A comprehensive system designed to eliminate scheduling friction and help you achieve measurable daily progress.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {features.map((feature) => (
               <div
                 key={feature.title}
-                className="glass-card p-6 hover:border-accent-500/20 hover:shadow-glow-sm transition-all duration-300 group"
+                className="bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-colors duration-150 ease-out space-y-3"
               >
-                <div
-                  className={`w-12 h-12 rounded-xl ${feature.bg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
-                >
-                  <feature.icon className={`w-6 h-6 ${feature.color}`} />
+                <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center text-slate-800">
+                  <feature.icon size={18} strokeWidth={1.75} />
                 </div>
-                <h3 className="text-lg font-semibold text-white mb-2">
+                <h3 className="text-sm font-bold text-slate-900">
                   {feature.title}
                 </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {feature.description}
                 </p>
               </div>
@@ -222,34 +190,30 @@ export default function Landing() {
       </section>
 
       {/* ─── How It Works Section ─── */}
-      <section id="how-it-works" className="py-24 px-4 bg-primary-900/50">
+      <section id="how-it-works" className="py-16 px-4">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              How It <span className="gradient-text">Works</span>
+          <div className="text-center mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2">
+              How It Works
             </h2>
-            <p className="text-slate-400 max-w-xl mx-auto">
-              Get started in minutes. Let AI handle the complexity of scheduling.
+            <p className="text-xs text-slate-500 max-w-xl mx-auto">
+              Get started in seconds. Let the scheduling engine handle the cognitive load.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {steps.map((item, index) => (
-              <div key={item.step} className="relative text-center">
-                {/* Connector line */}
-                {index < steps.length - 1 && (
-                  <div className="hidden md:block absolute top-10 left-[60%] w-[80%] h-px bg-gradient-to-r from-accent-500/30 to-transparent" />
-                )}
-
-                <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-accent-500/20 to-secondary-500/20 border border-accent-500/20 mb-6">
-                  <span className="text-2xl font-bold gradient-text">
-                    {item.step}
-                  </span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {steps.map((item) => (
+              <div
+                key={item.step}
+                className="bg-white border border-slate-200 rounded-xl p-6 text-center space-y-3"
+              >
+                <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#0f172a] text-white font-mono text-xs font-bold">
+                  {item.step}
                 </div>
-                <h3 className="text-lg font-semibold text-white mb-3">
+                <h3 className="text-sm font-bold text-slate-900">
                   {item.title}
                 </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {item.description}
                 </p>
               </div>
@@ -259,41 +223,35 @@ export default function Landing() {
       </section>
 
       {/* ─── CTA Section ─── */}
-      <section className="py-24 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="glass-card p-12 relative overflow-hidden">
-            {/* Background glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-accent-500/20 rounded-full blur-[80px] pointer-events-none" />
-
-            <div className="relative z-10">
-              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-                Ready to Transform Your Productivity?
-              </h2>
-              <p className="text-slate-400 max-w-lg mx-auto mb-8">
-                Join Mind Tonic and let AI organize your day, track your progress,
-                and help you achieve your goals.
-              </p>
-              <Link to="/register">
-                <Button size="xl" icon={Sparkles} iconRight={ArrowRight}>
-                  Get Started — It's Free
-                </Button>
-              </Link>
-            </div>
+      <section className="py-16 px-4 bg-white border-t border-slate-200">
+        <div className="max-w-3xl mx-auto text-center space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Ready to Take Control of Your Day?
+          </h2>
+          <p className="text-xs text-slate-600 max-w-md mx-auto">
+            Experience conflict-free scheduling, habit consistency, and intelligent task execution.
+          </p>
+          <div className="pt-2">
+            <Link to="/register">
+              <Button size="lg" iconRight={ArrowRight}>
+                Get Started Now
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
 
       {/* ─── Footer ─── */}
-      <footer className="border-t border-white/5 py-8 px-4">
+      <footer className="border-t border-slate-200 py-6 px-4 bg-white">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-accent-500 to-secondary-500 flex items-center justify-center">
-              <Brain className="w-4 h-4 text-white" />
+            <div className="w-6 h-6 rounded-md bg-[#0f172a] flex items-center justify-center text-white">
+              <Brain size={14} strokeWidth={1.75} />
             </div>
-            <span className="text-sm font-semibold text-slate-300">Mind Tonic</span>
+            <span className="text-xs font-bold text-slate-900">Mind Tonic</span>
           </div>
-          <p className="text-xs text-slate-500">
-            &copy; {new Date().getFullYear()} Mind Tonic. Built with purpose.
+          <p className="text-2xs text-slate-500">
+            &copy; {new Date().getFullYear()} Mind Tonic. Senior Product Design Implementation.
           </p>
         </div>
       </footer>

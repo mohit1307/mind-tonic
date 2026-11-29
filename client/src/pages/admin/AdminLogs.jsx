@@ -5,7 +5,6 @@ import {
   Calendar,
   Receipt,
   Sparkles,
-  ShieldAlert,
   Server,
   RefreshCw,
 } from 'lucide-react';
@@ -16,7 +15,6 @@ export default function AdminLogs() {
     {
       id: 'log-1',
       iconType: 'user',
-      color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/25',
       title: 'New user registered',
       description: 'Rohan Kumar joined via Supabase Auth from CSE department',
       time: '2 min ago',
@@ -25,7 +23,6 @@ export default function AdminLogs() {
     {
       id: 'log-2',
       iconType: 'calendar',
-      color: 'text-purple-400 bg-purple-500/15 border-purple-500/25',
       title: 'Schedule created',
       description: 'Conflict-free routine generated for Sneha Patel (5 tasks allocated)',
       time: '5 min ago',
@@ -34,7 +31,6 @@ export default function AdminLogs() {
     {
       id: 'log-3',
       iconType: 'expense',
-      color: 'text-amber-400 bg-amber-500/15 border-amber-500/25',
       title: 'Expense added',
       description: '₹4,500 semester lab receipt processed with automated OCR',
       time: '8 min ago',
@@ -43,7 +39,6 @@ export default function AdminLogs() {
     {
       id: 'log-4',
       iconType: 'ai',
-      color: 'text-blue-400 bg-blue-500/15 border-blue-500/25',
       title: 'AI Assistant timetable adapted',
       description: 'Dynamic schedule shifted gym around DSA study block without college collision',
       time: '14 min ago',
@@ -52,15 +47,12 @@ export default function AdminLogs() {
     {
       id: 'log-5',
       iconType: 'system',
-      color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/25',
       title: 'PostgreSQL backup snapshot verified',
       description: '14 Supabase relational tables synchronized without latency or schema errors',
       time: '35 min ago',
       timestamp: new Date(Date.now() - 35 * 60000).toLocaleTimeString(),
     },
   ]);
-
-  const [filter, setFilter] = useState('all');
 
   const fetchLogs = async () => {
     try {
@@ -93,63 +85,61 @@ export default function AdminLogs() {
   };
 
   return (
-    <div className="space-y-6 max-w-[1400px] mx-auto pb-10 select-none animate-fade-in">
+    <div className="space-y-6 max-w-[1400px] mx-auto pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <FileText className="w-6 h-6 text-purple-400" />
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <FileText size={20} strokeWidth={1.75} className="text-slate-800" />
             System Activity & Audit Logs
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Real-time security events, user operations, and scheduler performance audits.
           </p>
         </div>
 
         <button
           onClick={fetchLogs}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#10172B] hover:bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors duration-150 ease-out"
         >
-          <RefreshCw className="w-3.5 h-3.5 text-purple-400" />
+          <RefreshCw size={14} strokeWidth={1.75} className="text-slate-500" />
           Refresh Logs
         </button>
       </div>
 
-      {/* Logs Card */}
-      <div className="rounded-3xl bg-[#10172B]/90 border border-white/[0.07] shadow-xl p-6">
-        <div className="space-y-4">
-          {logs.map((log) => {
-            const Icon = getIcon(log.iconType);
-            return (
-              <div
-                key={log.id}
-                className="flex items-start justify-between p-4 rounded-2xl bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.04] transition-colors gap-4"
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className={`p-2.5 rounded-xl border ${log.color || 'bg-purple-500/15 text-purple-400 border-purple-500/25'} flex-shrink-0 mt-0.5`}>
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-white tracking-wide">
-                      {log.title}
-                    </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      {log.description}
-                    </p>
-                  </div>
+      {/* Rule 4: One surface per section; separate items inside it with 1 px dividers */}
+      <div className="rounded-xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-sm">
+        {logs.map((log) => {
+          const Icon = getIcon(log.iconType);
+          return (
+            <div
+              key={log.id}
+              className="flex items-start justify-between p-4 hover:bg-slate-50/70 transition-colors duration-150 ease-out gap-4"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-700 flex-shrink-0 mt-0.5">
+                  <Icon size={16} strokeWidth={1.75} />
                 </div>
-
-                <div className="text-right flex-shrink-0">
-                  <div className="text-xs font-semibold text-purple-300">
-                    {log.time}
-                  </div>
-                  <div className="text-[10px] text-slate-500">
-                    {log.timestamp}
-                  </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900">
+                    {log.title}
+                  </h4>
+                  <p className="text-2xs text-slate-500 mt-0.5">
+                    {log.description}
+                  </p>
                 </div>
               </div>
-            );
-          })}
-        </div>
+
+              <div className="text-right flex-shrink-0">
+                <div className="text-xs font-semibold text-slate-800">
+                  {log.time}
+                </div>
+                <div className="text-3xs text-slate-400">
+                  {log.timestamp}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,30 +1,30 @@
 const sizeClasses = {
-  sm: 'px-2 py-0.5 text-2xs',
-  md: 'px-2.5 py-1 text-xs',
-  lg: 'px-3 py-1 text-sm',
+  sm: 'px-1.5 py-0.5 text-[10px]',
+  md: 'px-2 py-0.5 text-xs',
+  lg: 'px-2.5 py-1 text-xs',
 };
 
 const colorClasses = {
-  accent: 'bg-accent-500/15 text-accent-400 border-accent-500/20',
-  secondary: 'bg-secondary-500/15 text-secondary-400 border-secondary-500/20',
-  success: 'bg-success-500/15 text-success-400 border-success-500/20',
-  warning: 'bg-warning-500/15 text-warning-400 border-warning-500/20',
-  danger: 'bg-danger-500/15 text-danger-400 border-danger-500/20',
-  neutral: 'bg-slate-500/15 text-slate-400 border-slate-500/20',
+  accent: 'bg-slate-100 text-slate-800 border-slate-200',
+  secondary: 'bg-slate-100 text-slate-700 border-slate-200',
+  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  warning: 'bg-amber-50 text-amber-700 border-amber-200',
+  danger: 'bg-rose-50 text-rose-700 border-rose-200',
+  neutral: 'bg-slate-50 text-slate-600 border-slate-200',
 };
 
-export default function Badge({ children, color = 'accent', size = 'md', dot = false, className = '' }) {
+export default function Badge({ children, color = 'neutral', size = 'md', dot = false, className = '' }) {
   return (
     <span
       className={`
-        inline-flex items-center gap-1.5 font-medium rounded-full border
+        inline-flex items-center gap-1.5 font-medium rounded border
         ${sizeClasses[size]}
-        ${colorClasses[color]}
+        ${colorClasses[color] || colorClasses.neutral}
         ${className}
       `}
     >
       {dot && (
-        <span className={`w-1.5 h-1.5 rounded-full bg-current`} />
+        <span className="w-1.5 h-1.5 rounded-full bg-current" />
       )}
       {children}
     </span>

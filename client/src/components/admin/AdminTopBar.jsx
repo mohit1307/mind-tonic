@@ -36,69 +36,64 @@ export default function AdminTopBar({ onMenuClick }) {
   };
 
   return (
-    <header className="sticky top-0 z-20 h-20 bg-[#080B14]/85 backdrop-blur-xl border-b border-white/[0.04] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-      {/* Left: Mobile menu */}
+    <header className="sticky top-0 z-20 h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4">
+      {/* Mobile menu */}
       <button
         onClick={onMenuClick}
-        className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5"
+        className="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors duration-150 ease-out"
       >
-        <Menu className="w-5 h-5" />
+        <Menu size={20} strokeWidth={1.75} />
       </button>
 
-      {/* Center/Left: Search Bar */}
+      {/* Search Bar */}
       <div className="flex-1 max-w-md">
         <form onSubmit={handleSearch} className="relative w-full">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4" />
-          </div>
+          <Search size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search..."
-            className="w-full bg-[#10162B]/90 hover:bg-[#131B33] focus:bg-[#131B33] text-slate-200 placeholder-slate-400/70 text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-2xl border border-white/[0.08] focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 transition-all outline-none"
+            placeholder="Search users, activity logs, settings..."
+            className="w-full bg-[#f4f5f8] text-slate-900 placeholder-slate-400 text-xs sm:text-sm pl-9 pr-4 py-2 rounded-lg border border-slate-200 focus:border-slate-400 focus:bg-white focus:outline-none transition-colors duration-200 ease-out"
           />
         </form>
       </div>
 
-      {/* Right Actions */}
+      {/* Right Controls */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Switch to Website Button */}
+        {/* Switch to Web App */}
         <button
           onClick={() => navigate('/app/dashboard')}
-          className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600/20 to-purple-600/20 hover:from-blue-600/30 hover:to-purple-600/30 border border-purple-500/30 text-purple-300 text-xs font-semibold transition-all shadow-sm"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors duration-150 ease-out"
           title="Open Website Student View"
         >
-          <ExternalLink className="w-3.5 h-3.5" />
-          <span>Website App</span>
+          <ExternalLink size={14} strokeWidth={1.75} />
+          <span>Student App</span>
         </button>
 
-        {/* Notification Bell with red badge 1 */}
+        {/* Notifications */}
         <div className="relative">
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
-            className="p-2.5 rounded-xl bg-[#10162B] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/10 transition-colors relative"
+            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 relative transition-colors duration-150 ease-out"
             title="System Alerts"
           >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-[0_0_8px_rgba(244,63,94,0.6)]">
-              1
-            </span>
+            <Bell size={18} strokeWidth={1.75} />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0f172a]" />
           </button>
 
-          {/* Notifications Dropdown */}
           {notificationsOpen && (
             <div
               onMouseLeave={() => setNotificationsOpen(false)}
-              className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#10162B] border border-white/10 p-3 shadow-2xl z-50 animate-slide-up"
+              className="absolute right-0 mt-2 w-72 rounded-xl bg-white border border-slate-200 p-3 shadow-lg z-50"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-white/5 mb-2">
-                <span className="text-xs font-bold text-white">System Alert</span>
-                <span className="text-[10px] text-emerald-400 font-semibold">Live</span>
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
+                <span className="text-xs font-semibold text-slate-900">System Alert</span>
+                <span className="text-[11px] text-emerald-600 font-medium">Online</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-slate-200">
-                <p className="font-semibold text-purple-300">New User Peak Detected</p>
-                <p className="text-[11px] text-slate-400 mt-1">2,980 active students synchronized across routine tables.</p>
+              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-700">
+                <p className="font-medium text-slate-900">User Activity Synchronized</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">2,980 active students synchronized across routine tables.</p>
               </div>
             </div>
           )}
@@ -107,63 +102,50 @@ export default function AdminTopBar({ onMenuClick }) {
         {/* Theme toggle */}
         <button
           onClick={toggleTheme}
-          className="p-2.5 rounded-xl bg-[#10162B] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+          className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors duration-150 ease-out"
           title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
         >
-          {isDark ? <Moon className="w-4 h-4 text-purple-300" /> : <Sun className="w-4 h-4 text-amber-300" />}
+          {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
         </button>
 
-        {/* Admin Avatar Dropdown */}
+        {/* Admin Avatar */}
         <div className="relative">
           <button
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-purple-500/30 transition-all"
+            className="flex items-center gap-2 p-1 rounded-full hover:ring-2 hover:ring-slate-300 transition-all duration-150 ease-out"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-500 p-0.5 shadow-[0_0_15px_rgba(139,92,246,0.35)] flex items-center justify-center">
-              <div className="w-full h-full bg-[#10162B] rounded-full flex items-center justify-center text-white text-xs font-bold">
-                AD
-              </div>
+            <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-semibold">
+              AD
             </div>
           </button>
 
           {dropdownOpen && (
             <div
               onMouseLeave={() => setDropdownOpen(false)}
-              className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#10162B] p-2 shadow-2xl border border-white/10 animate-slide-up z-50"
+              className="absolute right-0 mt-2 w-56 rounded-xl bg-white p-1.5 shadow-lg border border-slate-200 z-50"
             >
-              <div className="px-3 py-2 border-b border-white/5 mb-1">
-                <p className="text-xs font-bold text-white">Platform Administrator</p>
-                <p className="text-[11px] text-purple-400">admin@mindtonic.ai</p>
+              <div className="px-3 py-2 border-b border-slate-100 mb-1">
+                <p className="text-xs font-semibold text-slate-900">Platform Administrator</p>
+                <p className="text-[11px] text-slate-500">admin@mindtonic.ai</p>
               </div>
 
               <button
                 onClick={() => {
-                  setDropdownOpen(false);
                   navigate('/admin/settings');
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
-              >
-                <Settings className="w-4 h-4 text-slate-400" />
-                Admin Settings
-              </button>
-
-              <button
-                onClick={() => {
                   setDropdownOpen(false);
-                  navigate('/app/dashboard');
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 rounded-xl transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-lg transition-colors duration-150 ease-out"
               >
-                <ExternalLink className="w-4 h-4" />
-                Go to Website App
+                <Settings size={14} strokeWidth={1.75} />
+                <span>Platform Settings</span>
               </button>
 
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 rounded-xl transition-colors mt-1"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition-colors duration-150 ease-out mt-1"
               >
-                <LogOut className="w-4 h-4" />
-                Sign Out
+                <LogOut size={14} strokeWidth={1.75} />
+                <span>Sign Out</span>
               </button>
             </div>
           )}
