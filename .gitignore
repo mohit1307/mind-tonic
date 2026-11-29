@@ -1,10 +1,17 @@
 # Dependencies
 node_modules/
 
-# Environment
+# Environment Files (Do not commit secrets or credentials)
 .env
-.env.local
-.env.production
+.env.*
+*.env
+client/.env
+client/.env.*
+server/.env
+server/.env.*
+!.env.example
+!client/.env.example
+!server/.env.example
 
 # Build output
 client/dist/

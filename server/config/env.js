@@ -1,16 +1,18 @@
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load .env from project root
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+// Load environment variables (.env.local takes precedence over .env)
+const rootPath = path.resolve(__dirname, '../../');
+dotenv.config({ path: path.join(rootPath, '.env.local') });
+dotenv.config({ path: path.join(rootPath, '.env') });
 
 const requiredVars = ['SUPABASE_URL', 'SUPABASE_KEY'];
 
 const env = {
   PORT: parseInt(process.env.PORT, 10) || 5000,
   NODE_ENV: process.env.NODE_ENV || 'development',
-  SUPABASE_URL: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://vyjqzwjgtgominrllmzf.supabase.co',
-  SUPABASE_KEY: process.env.SUPABASE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Vh5JlR_HjQe2MWsjf2n9jw_1IM3iXEx',
+  SUPABASE_URL: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+  SUPABASE_KEY: process.env.SUPABASE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '',
   LLM_PROVIDER: process.env.LLM_PROVIDER || 'gemini',
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
@@ -25,7 +27,7 @@ function validateEnv() {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
   if (missing.length > 0) {
-    console.warn(`⚠️  Missing env vars: ${missing.join(', ')}`);
+    console.warn(`⚠️  Missing environment variables in .env: ${missing.join(', ')}`);
   }
 }
 

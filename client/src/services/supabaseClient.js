@@ -3,24 +3,34 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl =
   import.meta.env.VITE_SUPABASE_URL ||
   import.meta.env.NEXT_PUBLIC_SUPABASE_URL ||
-  'https://vyjqzwjgtgominrllmzf.supabase.co';
+  '';
 
 const supabaseKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  'sb_publishable_Vh5JlR_HjQe2MWsjf2n9jw_1IM3iXEx';
+  '';
 
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-});
+export const supabase = (supabaseUrl && supabaseKey)
+  ? createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    })
+  : createClient('https://placeholder.supabase.co', 'placeholder-anon-key', {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
 
 /**
  * Test and verify live connection to Supabase
  */
 export async function testSupabaseConnection() {
+  if (!supabaseUrl || !supabaseKey) {
+    return { connected: false, error: 'VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY not configured in environment' };
+  }
   try {
     const { data, error } = await supabase.auth.getSession();
     if (error && error.status !== 400 && error.status !== 401) {

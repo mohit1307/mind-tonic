@@ -1,26 +1,32 @@
 const { createClient } = require('@supabase/supabase-js');
+const env = require('./env');
 
-const supabaseUrl =
-  process.env.SUPABASE_URL ||
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  'https://vyjqzwjgtgominrllmzf.supabase.co';
+const supabaseUrl = env.SUPABASE_URL;
+const supabaseKey = env.SUPABASE_KEY;
 
-const supabaseKey =
-  process.env.SUPABASE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  'sb_publishable_Vh5JlR_HjQe2MWsjf2n9jw_1IM3iXEx';
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false,
-  },
-});
+const supabase = (supabaseUrl && supabaseKey)
+  ? createClient(supabaseUrl, supabaseKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    })
+  : {
+      from: () => ({
+        select: () => ({ maybeSingle: async () => ({ data: null, error: { message: 'Supabase credentials not configured' } }) }),
+      }),
+      auth: {
+        getSession: async () => ({ data: null, error: { message: 'Supabase credentials not configured' } }),
+      },
+    };
 
 /**
  * Test connectivity to Supabase project
  */
 async function testSupabaseConnection() {
+  if (!supabaseUrl || !supabaseKey) {
+    return { connected: false, error: 'SUPABASE_URL or SUPABASE_KEY not configured in environment' };
+  }
   try {
     const { data, error } = await supabase.auth.getSession();
     if (error && error.status !== 400 && error.status !== 401) {
