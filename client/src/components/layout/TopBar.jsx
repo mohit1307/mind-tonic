@@ -11,16 +11,17 @@ import {
   Shield,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import { useTheme } from '../../context/ThemeContext';
 import NotificationDropdown from './NotificationDropdown';
 
 export default function TopBar({ onMenuClick }) {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
 
   // Keyboard shortcut Ctrl + K / Cmd + K to focus search
   useEffect(() => {
@@ -101,11 +102,11 @@ export default function TopBar({ onMenuClick }) {
 
         {/* Dark/Light mode toggle */}
         <button
-          onClick={() => setIsDarkMode(!isDarkMode)}
+          onClick={toggleTheme}
           className="p-2.5 rounded-xl bg-[#10162B] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
-          title={isDarkMode ? 'Dark Theme Active' : 'Switch Theme'}
+          title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
         >
-          {isDarkMode ? <Moon className="w-4 h-4 text-purple-300" /> : <Sun className="w-4 h-4 text-amber-300" />}
+          {isDark ? <Moon className="w-4 h-4 text-purple-300" /> : <Sun className="w-4 h-4 text-amber-300" />}
         </button>
 
         {/* User Dropdown */}

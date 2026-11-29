@@ -5,7 +5,7 @@ class AnalyticsController {
   async getOverview(req, res, next) {
     try {
       const overview = await analyticsService.getAnalyticsOverview(req.user.id);
-      return apiResponse.success(res, { overview }, 'Analytics overview retrieved');
+      return apiResponse.success(res, { overview, ...overview }, 'Analytics overview retrieved');
     } catch (error) {
       next(error);
     }

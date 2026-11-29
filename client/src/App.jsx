@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { TaskProvider } from './context/TaskContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
@@ -30,8 +31,9 @@ import AdminLogs from './pages/admin/AdminLogs';
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <TaskProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <TaskProvider>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Landing />} />
@@ -95,6 +97,7 @@ export default function App() {
           </Routes>
         </TaskProvider>
       </AuthProvider>
-    </BrowserRouter>
+    </ThemeProvider>
+  </BrowserRouter>
   );
 }

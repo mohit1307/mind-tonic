@@ -76,10 +76,16 @@ export default function Sidebar({
   const navContent = (
     <div className="flex flex-col h-full bg-[#0B0F19] border-r border-white/[0.06] select-none text-slate-300">
       {/* Brand Header */}
-      <div className="flex items-center justify-between h-20 px-4 border-b border-white/[0.04]">
+      <div
+        className={`flex items-center ${
+          collapsed ? 'justify-center px-2' : 'justify-between px-4'
+        } h-20 border-b border-white/[0.04] relative`}
+      >
         <NavLink
           to="/app/dashboard"
-          className="flex items-center gap-3 overflow-hidden group"
+          className={`flex items-center gap-3 group ${
+            collapsed ? 'justify-center' : 'min-w-0 flex-1'
+          }`}
           onClick={() => setMobileOpen(false)}
         >
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-blue-500 p-0.5 shadow-[0_0_20px_rgba(139,92,246,0.4)] flex-shrink-0 flex items-center justify-center transition-transform group-hover:scale-105">
@@ -89,10 +95,10 @@ export default function Sidebar({
           </div>
           {!collapsed && (
             <div className="min-w-0">
-              <div className="font-bold text-base text-white tracking-tight leading-tight">
+              <div className="font-bold text-base text-white tracking-tight leading-tight truncate">
                 Mind Tonic
               </div>
-              <div className="text-[10px] text-slate-400 font-medium tracking-wider">
+              <div className="text-[10px] text-slate-400 font-medium tracking-wider truncate">
                 Plan • Focus • Achieve
               </div>
             </div>
@@ -110,10 +116,14 @@ export default function Sidebar({
         {/* Desktop collapse toggle */}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="hidden lg:flex p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+          className={`hidden lg:flex items-center justify-center transition-all ${
+            collapsed
+              ? 'absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#182038] hover:bg-purple-600 border border-white/20 text-slate-300 hover:text-white shadow-[0_2px_10px_rgba(0,0,0,0.5)] hover:scale-110 z-50'
+              : 'p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
       </div>
 

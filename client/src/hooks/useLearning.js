@@ -19,10 +19,17 @@ export function useLearning() {
         learningService.getStats(),
         learningService.getSessions({ limit: 10 }),
       ]);
-      setSubjects(subjectsData);
-      setDueReviews(dueData);
-      setStats(statsData);
-      setSessions(sessionsData);
+      setSubjects(Array.isArray(subjectsData) ? subjectsData : []);
+      setDueReviews(dueData || { count: 0, topics: [] });
+      setStats(statsData || {
+        totalStudyMinutes: 0,
+        totalTopics: 0,
+        completedTopics: 0,
+        completionRate: 0,
+        retentionRate: 85,
+        currentStreak: 0,
+      });
+      setSessions(Array.isArray(sessionsData) ? sessionsData : []);
     } catch (err) {
       setError(err.message || 'Failed to load learning data');
     } finally {

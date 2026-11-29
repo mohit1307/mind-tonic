@@ -11,15 +11,16 @@ import {
   Settings,
 } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function AdminTopBar({ onMenuClick }) {
   const { logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [search, setSearch] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -105,11 +106,11 @@ export default function AdminTopBar({ onMenuClick }) {
 
         {/* Theme toggle */}
         <button
-          onClick={() => setIsDarkMode(!isDarkMode)}
+          onClick={toggleTheme}
           className="p-2.5 rounded-xl bg-[#10162B] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
-          title={isDarkMode ? 'Dark Theme Active' : 'Switch Theme'}
+          title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
         >
-          {isDarkMode ? <Moon className="w-4 h-4 text-purple-300" /> : <Sun className="w-4 h-4 text-amber-300" />}
+          {isDark ? <Moon className="w-4 h-4 text-purple-300" /> : <Sun className="w-4 h-4 text-amber-300" />}
         </button>
 
         {/* Admin Avatar Dropdown */}
