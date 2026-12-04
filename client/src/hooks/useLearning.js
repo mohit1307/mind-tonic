@@ -22,12 +22,15 @@ export function useLearning() {
       setSubjects(Array.isArray(subjectsData) ? subjectsData : []);
       setDueReviews(dueData || { count: 0, topics: [] });
       setStats(statsData || {
-        totalStudyMinutes: 0,
+        totalStudyHours: 0,
+        totalSubjects: 0,
         totalTopics: 0,
         completedTopics: 0,
-        completionRate: 0,
-        retentionRate: 85,
-        currentStreak: 0,
+        masteredTopics: 0,
+        dueReviewsCount: 0,
+        masteryRate: 0,
+        subjectBreakdown: [],
+        recentSessionsCount: 0,
       });
       setSessions(Array.isArray(sessionsData) ? sessionsData : []);
     } catch (err) {

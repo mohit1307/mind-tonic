@@ -8,6 +8,8 @@ const { authLimiter } = require('../middleware/rateLimiter');
 const {
   registerSchema,
   loginSchema,
+  demoLoginSchema,
+  emailOnlySchema,
   refreshSchema,
   updateProfileSchema,
   changePasswordSchema,
@@ -29,12 +31,33 @@ router.post(
 );
 
 router.post(
+  '/demo',
+  authLimiter,
+  validate(demoLoginSchema),
+  authController.demoLogin
+);
+
+router.post(
+  '/resend-confirmation',
+  authLimiter,
+  validate(emailOnlySchema),
+  authController.resendConfirmation
+);
+
+router.post(
+  '/forgot-password',
+  authLimiter,
+  validate(emailOnlySchema),
+  authController.forgotPassword
+);
+
+router.post(
   '/refresh',
   validate(refreshSchema),
   authController.refreshToken
 );
 
-// Protected routes (require valid JWT)
+// Protected routes (require valid Supabase JWT)
 router.post('/logout', auth, authController.logout);
 router.get('/me', auth, authController.getMe);
 router.put('/profile', auth, validate(updateProfileSchema), authController.updateProfile);

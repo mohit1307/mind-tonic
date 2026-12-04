@@ -1,165 +1,195 @@
 import api from './api';
 import { supabase } from './supabaseClient';
 
-const DEMO_USER = {
-  id: 'd3b07384-d113-40f2-b8bb-32e650d03704',
-  name: 'Demo Student',
-  email: 'demo@mindtonic.ai',
-  college: 'CSE Placement Portfolio',
-  semester: 8,
-  role: 'student',
-};
+function formatSupabaseAuthError(error) {
+  const msg = error?.message || 'Authentication failed';
+  const lower = msg.toLowerCase();
 
-const DEMO_TOKEN = 'demo-token-mind-tonic-session-cse';
-
-const ADMIN_USER = {
-  id: 'a0000000-0000-0000-0000-000000000001',
-  name: 'Admin',
-  email: 'admin@mindtonic.ai',
-  role: 'admin',
-};
-
-const ADMIN_TOKEN = 'admin-token-mind-tonic-session-cse';
+  if (lower.includes('invalid login credentials')) {
+    const err = new Error('Incorrect email or password. Please verify your credentials or reset your password.');
+    err.code = 'INVALID_CREDENTIALS';
+    return err;
+  }
+  if (lower.includes('email not confirmed')) {
+    const err = new Error('Email not yet confirmed. Please verify your email inbox or click Resend below.');
+    err.code = 'EMAIL_NOT_CONFIRMED';
+    return err;
+  }
+  if (lower.includes('rate limit')) {
+    const err = new Error('Rate limit reached for verification emails. Please wait a few minutes and try again.');
+    err.code = 'RATE_LIMIT_EXCEEDED';
+    return err;
+  }
+  if (lower.includes('already registered')) {
+    const err = new Error('An account with this email already exists. Please sign in instead.');
+    err.code = 'EMAIL_EXISTS';
+    return err;
+  }
+  return new Error(msg);
+}
 
 export const authService = {
   /**
-   * Register a new user using Supabase Auth (with placement demo support)
+   * Register a new student using Supabase Auth
    */
   async register({ name, email, password }) {
-    if (email === 'admin@mindtonic.ai') {
-      localStorage.setItem('accessToken', ADMIN_TOKEN);
-      localStorage.setItem('refreshToken', 'admin-refresh-token-cse');
-      return {
-        user: ADMIN_USER,
-        session: { access_token: ADMIN_TOKEN },
-      };
-    }
-
-    if (email === 'demo@mindtonic.ai') {
-      localStorage.setItem('accessToken', DEMO_TOKEN);
-      localStorage.setItem('refreshToken', 'demo-refresh-token-cse');
-      return {
-        user: DEMO_USER,
-        session: { access_token: DEMO_TOKEN },
-      };
-    }
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: cleanEmail,
       password,
       options: {
+        emailRedirectTo: `${window.location.origin}/login`,
         data: {
-          name,
-          full_name: name,
+          name: cleanName,
+          full_name: cleanName,
         },
       },
     });
 
     if (error) {
-      if (error.message.includes('rate limit')) {
-        throw new Error('Supabase email verification rate limit reached. Click "Quick Demo Account Fill" on the Login page to explore immediately!');
-      }
-      throw new Error(error.message);
+      throw formatSupabaseAuthError(error);
     }
+
+    const requiresEmailConfirmation = !data.session;
 
     if (data.session?.access_token) {
       localStorage.setItem('accessToken', data.session.access_token);
       localStorage.setItem('refreshToken', data.session.refresh_token || '');
-    }
-
-    let user = null;
-    if (data.session) {
       try {
-        user = await this.getMe();
+        const user = await this.getMe();
+        return { user, session: data.session, requiresEmailConfirmation: false };
       } catch (_e) {
-        user = {
-          id: data.user?.id,
-          name: name,
-          email: email,
+        return {
+          user: {
+            id: data.user?.id,
+            name: cleanName,
+            email: cleanEmail,
+            role: 'student',
+          },
+          session: data.session,
+          requiresEmailConfirmation: false,
         };
       }
-    } else {
-      user = {
-        id: data.user?.id,
-        name: name,
-        email: email,
-        emailConfirmationPending: true,
-      };
     }
 
     return {
-      user,
-      session: data.session,
+      user: {
+        id: data.user?.id,
+        name: cleanName,
+        email: cleanEmail,
+        role: 'student',
+        emailConfirmationPending: true,
+      },
+      session: null,
+      requiresEmailConfirmation,
     };
   },
 
   /**
-   * Login user with Supabase Auth (or 1-Click Demo Login)
+   * Sign in with real Supabase Auth email & password
    */
   async login({ email, password }) {
-    if (email === 'admin@mindtonic.ai') {
-      localStorage.setItem('accessToken', ADMIN_TOKEN);
-      localStorage.setItem('refreshToken', 'admin-refresh-token-cse');
-      return {
-        user: ADMIN_USER,
-        session: { access_token: ADMIN_TOKEN },
-      };
-    }
-
-    if (email === 'demo@mindtonic.ai') {
-      localStorage.setItem('accessToken', DEMO_TOKEN);
-      localStorage.setItem('refreshToken', 'demo-refresh-token-cse');
-      return {
-        user: DEMO_USER,
-        session: { access_token: DEMO_TOKEN },
-      };
-    }
+    const cleanEmail = email.trim().toLowerCase();
 
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+      email: cleanEmail,
       password,
     });
 
-    if (error) {
-      if (error.message.includes('Invalid login credentials')) {
-        throw new Error('Invalid email or password. Click "Create one now" or use the 1-Click Demo Login.');
-      }
-      if (error.message.includes('Email not confirmed')) {
-        throw new Error('Email not yet confirmed. Please verify your email or use the 1-Click Demo Login.');
-      }
-      throw new Error(error.message);
+    if (error || !data?.session) {
+      throw formatSupabaseAuthError(error || { message: 'Invalid login credentials' });
     }
 
-    if (data.session?.access_token) {
-      localStorage.setItem('accessToken', data.session.access_token);
-      localStorage.setItem('refreshToken', data.session.refresh_token || '');
-    }
+    localStorage.setItem('accessToken', data.session.access_token);
+    localStorage.setItem('refreshToken', data.session.refresh_token || '');
 
-    let user = null;
-    try {
-      user = await this.getMe();
-    } catch (_e) {
-      user = {
-        id: data.user?.id,
-        name: data.user?.user_metadata?.name || data.user?.email?.split('@')[0],
-        email: data.user?.email,
-      };
-    }
-
-    return {
-      user,
-      session: data.session,
-    };
+    // Authoritative profile + protected role from backend (`public.user_roles`)
+    const user = await this.getMe();
+    return { user, session: data.session };
   },
 
   /**
-   * Logout user via Supabase Auth
+   * Authenticate designated demo account via real server-side Supabase Auth flow
+   */
+  async demoLogin(role = 'student') {
+    const response = await api.post('/auth/demo', { role });
+    const payload = response.data || response;
+    const session = payload.session || {
+      access_token: payload.tokens?.accessToken,
+      refresh_token: payload.tokens?.refreshToken,
+    };
+
+    if (!session?.access_token || !session?.refresh_token) {
+      throw new Error('Demo authentication did not return a valid session.');
+    }
+
+    const { error: setErr } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    });
+
+    if (setErr) {
+      throw new Error(setErr.message);
+    }
+
+    localStorage.setItem('accessToken', session.access_token);
+    localStorage.setItem('refreshToken', session.refresh_token);
+
+    const user = payload.user || (await this.getMe());
+    return { user, session };
+  },
+
+  /**
+   * Resend email confirmation link
+   */
+  async resendConfirmation(email) {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
+    });
+    if (error) {
+      throw formatSupabaseAuthError(error);
+    }
+    return { message: 'Confirmation email sent. Please check your inbox.' };
+  },
+
+  /**
+   * Send password recovery email
+   */
+  async forgotPassword(email) {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      throw formatSupabaseAuthError(error);
+    }
+    return { message: 'Password recovery instructions have been sent to your email.' };
+  },
+
+  /**
+   * Complete password reset while authenticated in recovery session
+   */
+  async updateRecoveryPassword(newPassword) {
+    const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      throw formatSupabaseAuthError(error);
+    }
+    return { message: 'Password updated successfully.', user: data.user };
+  },
+
+  /**
+   * Logout user cleanly from Supabase Auth
    */
   async logout() {
     try {
       await supabase.auth.signOut();
     } catch (_err) {
-      // Continue even if network error on logout
+      // Ignore network errors
     } finally {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
@@ -167,7 +197,7 @@ export const authService = {
   },
 
   /**
-   * Get current authenticated user profile from backend
+   * Get authenticated user profile and database-backed role
    */
   async getMe() {
     const response = await api.get('/auth/me');
@@ -175,7 +205,7 @@ export const authService = {
   },
 
   /**
-   * Update user profile & preferences
+   * Update permitted user profile & preferences
    */
   async updateProfile(updates) {
     const response = await api.put('/auth/profile', updates);
@@ -183,16 +213,11 @@ export const authService = {
   },
 
   /**
-   * Change user password via Supabase Auth
+   * Change password with current password verification
    */
-  async changePassword({ newPassword }) {
-    const { data, error } = await supabase.auth.updateUser({
-      password: newPassword,
-    });
-    if (error) {
-      throw new Error(error.message);
-    }
-    return { message: 'Password changed successfully', user: data.user };
+  async changePassword({ currentPassword, newPassword }) {
+    const response = await api.put('/auth/password', { currentPassword, newPassword });
+    return response.data || response;
   },
 };
 

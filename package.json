@@ -2,7 +2,8 @@
   "name": "mind-tonic",
   "version": "1.0.0",
   "private": true,
-  "description": "Mind Tonic - Senior Product Design & Student Routine Platform",
+  "type": "commonjs",
+  "description": "Mind Tonic - Student Routine, Auth, RBAC & Realtime Platform",
   "scripts": {
     "build": "npm --prefix client install && npm --prefix client run build",
     "client": "npm --prefix client run dev",

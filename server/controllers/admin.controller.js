@@ -1,180 +1,163 @@
 const apiResponse = require('../utils/apiResponse');
 const ApiError = require('../utils/apiError');
-const { supabaseDb } = require('../db/supabaseDb');
+const { formatDbError } = require('../db/supabaseDb');
 
-// In-memory mock/store for admin activity and platform settings
-let systemSettings = {
-  maintenanceMode: false,
-  registrationOpen: true,
-  aiAssistantEnabled: true,
-  maxDailyTasksPerUser: 50,
-  backupSchedule: 'Daily at 02:00 AM',
-  allowedDomains: ['*'],
-};
+function parseRangeDays(range = '30d') {
+  const clean = String(range || '30d').toLowerCase();
+  if (clean === '7d' || clean === 'last 7 days' || clean === '7') return 7;
+  if (clean === 'all' || clean === 'all time' || clean === '1y' || clean === '0') return 0;
+  if (clean === '90d') return 90;
+  return 30;
+}
 
-let customUsers = [
-  {
-    id: 'u-1',
-    name: 'Rohan Kumar',
-    email: 'rohan.kumar@college.edu',
-    initials: 'RK',
-    role: 'student',
-    status: 'active',
-    joinedAt: '2 min ago',
-    tasksCount: 14,
-    color: 'bg-blue-600',
-  },
-  {
-    id: 'u-2',
-    name: 'Sneha Patel',
-    email: 'sneha.patel@tech.ac.in',
-    initials: 'SP',
-    role: 'student',
-    status: 'active',
-    joinedAt: '5 min ago',
-    tasksCount: 22,
-    color: 'bg-purple-600',
-  },
-  {
-    id: 'u-3',
-    name: 'Aman Kapoor',
-    email: 'aman.kapoor@univ.edu',
-    initials: 'AK',
-    role: 'student',
-    status: 'active',
-    joinedAt: '8 min ago',
-    tasksCount: 9,
-    color: 'bg-slate-700',
-  },
-  {
-    id: 'u-4',
-    name: 'Priya Sharma',
-    email: 'priya.sharma@iit.ac.in',
-    initials: 'PS',
-    role: 'student',
-    status: 'active',
-    joinedAt: '15 min ago',
-    tasksCount: 31,
-    color: 'bg-emerald-600',
-  },
-  {
-    id: 'u-5',
-    name: 'Mohit Jindal',
-    email: 'mohit@mindtonic.ai',
-    initials: 'MJ',
-    role: 'student',
-    status: 'active',
-    joinedAt: '1 hour ago',
-    tasksCount: 12,
-    color: 'bg-indigo-600',
-  },
-];
+function formatCompactCount(num) {
+  const n = Number(num) || 0;
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
+  if (n >= 10000) return `${(n / 1000).toFixed(1)}K`;
+  return n.toLocaleString();
+}
 
-let activityLogs = [
-  {
-    id: 'log-1',
-    iconType: 'user',
-    color: 'emerald',
-    title: 'New user registered',
-    description: 'Rohan Kumar joined via Supabase Auth',
-    time: '2 min ago',
-    timestamp: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'log-2',
-    iconType: 'calendar',
-    color: 'purple',
-    title: 'Schedule created',
-    description: 'Conflict-free routine generated for Sneha Patel',
-    time: '5 min ago',
-    timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'log-3',
-    iconType: 'expense',
-    color: 'amber',
-    title: 'Expense added',
-    description: '₹4,500 semester lab receipt processed with OCR',
-    time: '8 min ago',
-    timestamp: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'log-4',
-    iconType: 'ai',
-    color: 'blue',
-    title: 'AI Assistant timetable adapted',
-    description: 'Dynamic schedule shifted gym around DSA study block',
-    time: '14 min ago',
-    timestamp: new Date(Date.now() - 14 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'log-5',
-    iconType: 'system',
-    color: 'emerald',
-    title: 'PostgreSQL backup snapshot verified',
-    description: '14 Supabase tables synchronized without latency',
-    time: '35 min ago',
-    timestamp: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
-  },
-];
+function formatRelativeTime(isoDate) {
+  if (!isoDate) return '—';
+  const diffSecs = Math.max(0, Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000));
+  if (diffSecs < 60) return 'Just now';
+  if (diffSecs < 3600) return `${Math.floor(diffSecs / 60)}m ago`;
+  if (diffSecs < 86400) return `${Math.floor(diffSecs / 3600)}h ago`;
+  return `${Math.floor(diffSecs / 86400)}d ago`;
+}
+
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function formatUptime(seconds) {
+  const s = Math.floor(seconds || 0);
+  const days = Math.floor(s / 86400);
+  const hrs = Math.floor((s % 86400) / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  if (days > 0) return `${days}d ${hrs}h`;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  return `${mins}m`;
+}
 
 class AdminController {
   /**
-   * Get unified Admin Dashboard overview metrics matching reference design
+   * Real-time platform overview backed strictly by Supabase PostgreSQL aggregations.
    */
-  async getOverview(_req, res, next) {
+  async getOverview(req, res, next) {
     try {
+      const days = parseRangeDays(req.query.range);
+      const startedAt = Date.now();
+
+      const { data: overview, error } = await req.supabase.rpc('admin_get_overview', {
+        p_days: days,
+      });
+
+      if (error) {
+        throw formatDbError('admin_get_overview', 'rpc', error);
+      }
+
+      const dbLatencyMs = Date.now() - startedAt;
+
+      const totalUsers = Number(overview?.totalUsers ?? 0);
+      const activeUsers = Number(overview?.activeUsers ?? 0);
+      const totalTasks = Number(overview?.totalTasks ?? 0);
+      const completedTasks = Number(overview?.completedTasks ?? 0);
+      const activeSchedules = Number(overview?.activeSchedules ?? 0);
+      const featureTotalEvents = Number(overview?.featureTotalEvents ?? 0);
+
+      const featureBreakdownRaw = Array.isArray(overview?.featureBreakdown)
+        ? overview.featureBreakdown
+        : [];
+
+      const featureLookup = {};
+      featureBreakdownRaw.forEach((f) => {
+        featureLookup[f.feature] = {
+          count: Number(f.count || 0),
+          percentage: Number(f.percentage || 0),
+        };
+      });
+
+      const growthRaw = Array.isArray(overview?.userGrowth) ? overview.userGrowth : [];
+      const userGrowth = growthRaw.map((g) => ({
+        date: g.date,
+        isoDate: g.isoDate,
+        newUsers: Number(g.newUsers || 0),
+        users: Number(g.users || 0),
+      }));
+
+      const recentUsers = (overview?.recentUsers || []).map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        initials: getInitials(u.name),
+        role: u.role || 'student',
+        status: u.status || 'active',
+        createdAt: u.createdAt,
+        joinedAt: formatRelativeTime(u.createdAt),
+      }));
+
+      const activityLogs = (overview?.activityLogs || []).map((l) => ({
+        id: l.id,
+        userId: l.userId,
+        eventType: l.eventType,
+        title: l.title,
+        description: l.description || '',
+        iconType: l.iconType || 'system',
+        time: formatRelativeTime(l.createdAt),
+        timestamp: l.createdAt,
+      }));
+
       return apiResponse.success(
         res,
         {
+          range: req.query.range || '30d',
           metrics: {
             totalUsers: {
-              value: '2.5K',
-              raw: 2542,
-              change: '+12%',
-              trend: 'up',
+              value: formatCompactCount(totalUsers),
+              raw: totalUsers,
+              subtitle: `${activeUsers} active accounts`,
             },
             totalTasks: {
-              value: '18.7K',
-              raw: 18720,
-              change: '+8%',
-              trend: 'up',
+              value: formatCompactCount(totalTasks),
+              raw: totalTasks,
+              subtitle: `${completedTasks} completed`,
             },
             activeSchedules: {
-              value: '1.2K',
-              raw: 1230,
-              change: '+10%',
-              trend: 'up',
+              value: formatCompactCount(activeSchedules),
+              raw: activeSchedules,
+              subtitle: 'Active today & upcoming',
             },
-            systemUptime: {
-              value: '95%',
-              raw: 95,
-              change: '+10%',
-              trend: 'up',
+            systemHealth: {
+              value: 'Operational',
+              status: 'operational',
+              latencyMs: dbLatencyMs,
+              uptimeFormatted: formatUptime(process.uptime()),
+              subtitle: `DB ${dbLatencyMs}ms · Up ${formatUptime(process.uptime())}`,
             },
           },
-          userGrowth: [
-            { date: 'Nov 23', users: 1100, label: '1.1K' },
-            { date: 'Nov 24', users: 1650, label: '1.6K' },
-            { date: 'Nov 25', users: 2050, label: '2.0K' },
-            { date: 'Nov 26', users: 2200, label: '2.2K' },
-            { date: 'Nov 27', users: 2450, label: '2.4K' },
-            { date: 'Nov 28', users: 2700, label: '2.7K' },
-            { date: 'Nov 29', users: 2980, label: '3.0K', isPeak: true },
-          ],
+          userGrowth,
+          featureTotalEvents,
+          featureBreakdown: featureBreakdownRaw,
           topFeatures: {
-            timetable: 72,
-            tasks: 18,
-            habits: 10,
+            routine: featureLookup.routine?.percentage ?? 0,
+            tasks: featureLookup.tasks?.percentage ?? 0,
+            habits: featureLookup.habits?.percentage ?? 0,
+            aiAssistant: featureLookup.ai_assistant?.percentage ?? 0,
+            learning: featureLookup.learning?.percentage ?? 0,
           },
-          recentUsers: customUsers.slice(0, 3),
-          activityLogs: activityLogs.slice(0, 3),
+          recentUsers,
+          activityLogs,
           systemStatus: {
             online: true,
             database: 'Supabase PostgreSQL',
-            responseTime: '42ms',
+            responseTimeMs: dbLatencyMs,
             lastChecked: new Date().toISOString(),
           },
+          generatedAt: overview?.generatedAt || new Date().toISOString(),
         },
         'Admin dashboard overview retrieved successfully'
       );
@@ -184,28 +167,34 @@ class AdminController {
   }
 
   /**
-   * Get all registered users with filtering and status
+   * Real registered users list from Supabase profiles + user_roles
    */
   async getUsers(req, res, next) {
     try {
-      const { search, status, role } = req.query;
-      let users = [...customUsers];
+      const { search = null, status = 'all', role = 'all' } = req.query;
 
-      if (search && search.trim()) {
-        const q = search.trim().toLowerCase();
-        users = users.filter(
-          (u) =>
-            u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
-        );
+      const { data, error } = await req.supabase.rpc('admin_get_users', {
+        p_search: search || null,
+        p_status: status || 'all',
+        p_role: role || 'all',
+      });
+
+      if (error) {
+        throw formatDbError('admin_get_users', 'rpc', error);
       }
 
-      if (status && status !== 'all') {
-        users = users.filter((u) => u.status === status);
-      }
-
-      if (role && role !== 'all') {
-        users = users.filter((u) => u.role === role);
-      }
+      const users = (Array.isArray(data) ? data : []).map((u) => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        initials: getInitials(u.name),
+        role: u.role || 'student',
+        status: u.status || 'active',
+        tasksCount: Number(u.tasksCount || 0),
+        createdAt: u.createdAt,
+        joinedAt: formatRelativeTime(u.createdAt),
+        lastActiveAt: u.lastActiveAt,
+      }));
 
       return apiResponse.success(
         res,
@@ -213,7 +202,7 @@ class AdminController {
           users,
           total: users.length,
         },
-        'Users list retrieved successfully'
+        'Registered users retrieved successfully'
       );
     } catch (error) {
       next(error);
@@ -221,35 +210,30 @@ class AdminController {
   }
 
   /**
-   * Toggle or update user status (active / suspended)
+   * Update user account status (active / suspended) in Supabase profiles
    */
   async updateUserStatus(req, res, next) {
     try {
       const { id } = req.params;
       const { status } = req.body;
 
-      const user = customUsers.find((u) => u.id === id);
-      if (!user) {
-        throw ApiError.notFound('User not found');
+      if (!['active', 'suspended'].includes(status)) {
+        throw ApiError.badRequest('Status must be either "active" or "suspended".');
       }
 
-      user.status = status || (user.status === 'active' ? 'suspended' : 'active');
-
-      // Log the admin action
-      activityLogs.unshift({
-        id: `log-${Date.now()}`,
-        iconType: 'system',
-        color: 'amber',
-        title: `User ${user.name} status updated`,
-        description: `Account was marked as ${user.status} by Administrator`,
-        time: 'Just now',
-        timestamp: new Date().toISOString(),
+      const { data, error } = await req.supabase.rpc('admin_update_user_status', {
+        p_target_user_id: id,
+        p_status: status,
       });
+
+      if (error) {
+        throw formatDbError('admin_update_user_status', 'rpc', error);
+      }
 
       return apiResponse.success(
         res,
-        { user },
-        `User status updated to ${user.status}`
+        { user: data },
+        `User status updated to ${status}`
       );
     } catch (error) {
       next(error);
@@ -257,13 +241,70 @@ class AdminController {
   }
 
   /**
-   * Get real-time system audit logs
+   * Get real-time platform analytics & active user engagement from Supabase
    */
-  async getLogs(_req, res, next) {
+  async getAnalytics(req, res, next) {
     try {
+      const days = parseRangeDays(req.query.range);
+
+      const { data, error } = await req.supabase.rpc('admin_get_analytics', {
+        p_days: days,
+      });
+
+      if (error) {
+        throw formatDbError('admin_get_analytics', 'rpc', error);
+      }
+
       return apiResponse.success(
         res,
-        { logs: activityLogs, total: activityLogs.length },
+        {
+          range: req.query.range || '30d',
+          dailyActiveUsers: Number(data?.dailyActiveUsers || 0),
+          weeklyActiveUsers: Number(data?.weeklyActiveUsers || 0),
+          completedTasks: Number(data?.completedTasks || 0),
+          schedulesGenerated: Number(data?.schedulesGenerated || 0),
+          activeHabitStreaks: Number(data?.activeHabitStreaks || 0),
+          hourlyDistribution: Array.isArray(data?.hourlyDistribution) ? data.hourlyDistribution : [],
+          generatedAt: data?.generatedAt || new Date().toISOString(),
+        },
+        'Admin platform analytics retrieved successfully'
+      );
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Get real system activity logs from Supabase public.activity_logs
+   */
+  async getLogs(req, res, next) {
+    try {
+      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+
+      const { data, error } = await req.supabase
+        .from('activity_logs')
+        .select('id, user_id, event_type, title, description, icon_type, metadata, created_at')
+        .order('created_at', { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        throw formatDbError('activity_logs', 'query', error);
+      }
+
+      const logs = (data || []).map((l) => ({
+        id: l.id,
+        userId: l.user_id,
+        eventType: l.event_type,
+        iconType: l.icon_type || 'system',
+        title: l.title,
+        description: l.description || '',
+        time: formatRelativeTime(l.created_at),
+        timestamp: l.created_at,
+      }));
+
+      return apiResponse.success(
+        res,
+        { logs, total: logs.length },
         'Activity logs retrieved successfully'
       );
     } catch (error) {
@@ -272,43 +313,84 @@ class AdminController {
   }
 
   /**
-   * Get platform website management settings
+   * Get platform website management settings from public.system_settings
    */
-  async getSettings(_req, res, next) {
+  async getSettings(req, res, next) {
     try {
-      return apiResponse.success(
-        res,
-        { settings: systemSettings },
-        'System settings retrieved'
-      );
+      const { data, error } = await req.supabase
+        .from('system_settings')
+        .select('*')
+        .eq('id', 'global_settings')
+        .maybeSingle();
+
+      if (error) {
+        throw formatDbError('system_settings', 'read', error);
+      }
+
+      const settings = {
+        maintenanceMode: Boolean(data?.maintenance_mode),
+        registrationOpen: data?.registration_open !== false,
+        aiAssistantEnabled: data?.ai_assistant_enabled !== false,
+        maxDailyTasksPerUser: Number(data?.max_daily_tasks_per_user || 50),
+        backupSchedule: data?.backup_schedule || 'Daily at 02:00 AM',
+        updatedAt: data?.updated_at || null,
+      };
+
+      return apiResponse.success(res, { settings }, 'System settings retrieved');
     } catch (error) {
       next(error);
     }
   }
 
   /**
-   * Update platform website settings
+   * Update platform website settings in public.system_settings
    */
   async updateSettings(req, res, next) {
     try {
-      systemSettings = {
-        ...systemSettings,
-        ...req.body,
+      const updates = {
+        id: 'global_settings',
+        updated_by: req.user.id,
+        updated_at: new Date().toISOString(),
       };
 
-      activityLogs.unshift({
-        id: `log-${Date.now()}`,
-        iconType: 'system',
-        color: 'purple',
+      if (req.body.maintenanceMode !== undefined) updates.maintenance_mode = Boolean(req.body.maintenanceMode);
+      if (req.body.registrationOpen !== undefined) updates.registration_open = Boolean(req.body.registrationOpen);
+      if (req.body.aiAssistantEnabled !== undefined) updates.ai_assistant_enabled = Boolean(req.body.aiAssistantEnabled);
+      if (req.body.maxDailyTasksPerUser !== undefined) {
+        updates.max_daily_tasks_per_user = Math.max(1, Number(req.body.maxDailyTasksPerUser) || 50);
+      }
+      if (req.body.backupSchedule !== undefined) updates.backup_schedule = String(req.body.backupSchedule);
+
+      const { data, error } = await req.supabase
+        .from('system_settings')
+        .upsert(updates, { onConflict: 'id' })
+        .select()
+        .single();
+
+      if (error) {
+        throw formatDbError('system_settings', 'update', error);
+      }
+
+      await req.supabase.from('activity_logs').insert({
+        user_id: req.user.id,
+        event_type: 'admin_settings_updated',
         title: 'Platform configuration updated',
-        description: 'Administrator changed website system settings',
-        time: 'Just now',
-        timestamp: new Date().toISOString(),
+        description: `Administrator updated system settings (maintenance=${data.maintenance_mode}, signups=${data.registration_open})`,
+        icon_type: 'system',
       });
 
       return apiResponse.success(
         res,
-        { settings: systemSettings },
+        {
+          settings: {
+            maintenanceMode: Boolean(data.maintenance_mode),
+            registrationOpen: Boolean(data.registration_open),
+            aiAssistantEnabled: Boolean(data.ai_assistant_enabled),
+            maxDailyTasksPerUser: Number(data.max_daily_tasks_per_user),
+            backupSchedule: data.backup_schedule,
+            updatedAt: data.updated_at,
+          },
+        },
         'System settings updated successfully'
       );
     } catch (error) {

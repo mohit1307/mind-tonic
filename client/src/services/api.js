@@ -10,17 +10,12 @@ const api = axios.create({
   },
 });
 
-// Request interceptor — attach Supabase access token
+// Request interceptor — attach verified Supabase JWT
 api.interceptors.request.use(
   async (config) => {
     try {
-      const localToken = localStorage.getItem('accessToken');
-      if (localToken && (localToken.startsWith('admin-token') || localToken.startsWith('demo-token'))) {
-        config.headers.Authorization = `Bearer ${localToken}`;
-        return config;
-      }
       const { data } = await supabase.auth.getSession();
-      const token = data?.session?.access_token || localToken;
+      const token = data?.session?.access_token || localStorage.getItem('accessToken');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -35,21 +30,24 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor — handle unauthorized and normalize errors
+// Response interceptor — handle 401 and normalize errors without silent mocking
 api.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    // Guard against HTML fallback (e.g. misconfigured API rewrite returning index.html)
+    if (typeof response.data === 'string' && response.data.trim().startsWith('<!doctype html')) {
+      return Promise.reject(new Error('API endpoint returned HTML instead of JSON. Check server deployment routing.'));
+    }
+    return response.data;
+  },
   async (error) => {
     if (error.response?.status === 401) {
-      const token = localStorage.getItem('accessToken');
-      if (!token?.startsWith('admin-token') && !token?.startsWith('demo-token')) {
-        try {
-          await supabase.auth.signOut();
-        } catch (_e) {
-          // ignore
-        }
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
+      try {
+        await supabase.auth.signOut();
+      } catch (_e) {
+        // ignore
       }
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
     }
 
     const message =
@@ -58,7 +56,10 @@ api.interceptors.response.use(
       error.message ||
       'An unexpected error occurred';
 
-    return Promise.reject(new Error(message));
+    const err = new Error(message);
+    err.status = error.response?.status;
+    err.code = error.response?.data?.error?.code;
+    return Promise.reject(err);
   }
 );
 

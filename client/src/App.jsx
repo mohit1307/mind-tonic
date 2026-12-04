@@ -11,6 +11,7 @@ import AdminLayout from './components/admin/AdminLayout';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import Routine from './pages/Routine';
 import Tasks from './pages/Tasks';
@@ -53,6 +54,7 @@ export default function App() {
                 </PublicRoute>
               }
             />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
             {/* Protected App Routes */}
             <Route

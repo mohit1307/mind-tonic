@@ -82,8 +82,8 @@ export default function TopBar({ onMenuClick }) {
 
       {/* Right Controls */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Admin Switch shortcut */}
-        {(user?.role === 'admin' || user?.email === 'admin@mindtonic.ai') && (
+        {/* Admin Switch shortcut - strictly shown only when verified DB role === 'admin' */}
+        {user?.role === 'admin' && (
           <button
             onClick={() => navigate('/admin')}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors duration-150 ease-out"
@@ -127,7 +127,7 @@ export default function TopBar({ onMenuClick }) {
                 <p className="text-[11px] text-slate-500 truncate">{user?.email || 'user@mindtonic.ai'}</p>
               </div>
 
-              {(user?.role === 'admin' || user?.email === 'admin@mindtonic.ai') && (
+              {user?.role === 'admin' && (
                 <button
                   onClick={() => {
                     navigate('/admin');

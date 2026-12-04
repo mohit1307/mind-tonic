@@ -1,4 +1,4 @@
-const { supabaseDb } = require('../db/supabaseDb');
+const { supabaseDb, formatDbError } = require('../db/supabaseDb');
 const spacedRepetitionEngine = require('../engines/spacedRepetition');
 const ApiError = require('../utils/apiError');
 const { normalizeDate } = require('../utils/timeUtils');
@@ -65,19 +65,22 @@ class LearningService {
    * Get all subjects for a user with calculated progress stats
    */
   async getSubjects(userId) {
-    const { data: subjects } = await supabaseDb.client
+    const { data: subjects, error: subjError } = await supabaseDb.client
       .from('study_subjects')
       .select('*')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
 
+    if (subjError) throw formatDbError('study_subjects', 'query', subjError);
     if (!subjects || subjects.length === 0) return [];
 
     const subjectIds = subjects.map((s) => s.id);
-    const { data: allTopics } = await supabaseDb.client
+    const { data: allTopics, error: topicError } = await supabaseDb.client
       .from('revision_schedules')
       .select('*')
       .in('subject_id', subjectIds);
+
+    if (topicError) throw formatDbError('revision_schedules', 'query', topicError);
 
     const topicsBySubject = {};
     (allTopics || []).forEach((t) => {
@@ -281,8 +284,19 @@ class LearningService {
     const subject = await supabaseDb.findById('study_subjects', data.subjectId, userId);
     if (!subject) throw ApiError.notFound('Subject not found');
 
-    const durationMinutes = Number(data.durationMinutes) || 30;
-    const dateStr = (data.date ? new Date(data.date) : new Date()).toISOString().split('T')[0];
+    let durationMinutes = Number(data.durationMinutes) || 0;
+    const endedAt = data.endedAt ? new Date(data.endedAt) : new Date();
+    const startedAt = data.startedAt ? new Date(data.startedAt) : null;
+
+    if (startedAt && !isNaN(startedAt.getTime()) && !isNaN(endedAt.getTime())) {
+      const computed = Math.max(1, Math.round((endedAt.getTime() - startedAt.getTime()) / 60000));
+      if (!durationMinutes) durationMinutes = computed;
+    }
+    if (!durationMinutes || durationMinutes < 1) {
+      durationMinutes = 1;
+    }
+
+    const dateStr = (data.date ? new Date(data.date) : endedAt).toISOString().split('T')[0];
 
     const sessionRow = {
       user_id: userId,
@@ -291,6 +305,8 @@ class LearningService {
       duration_minutes: durationMinutes,
       focus_rating: Number(data.focusRating) || 4,
       notes: data.notes || '',
+      started_at: startedAt ? startedAt.toISOString() : null,
+      ended_at: endedAt.toISOString(),
       date: dateStr,
     };
 

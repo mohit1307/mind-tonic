@@ -1,21 +1,80 @@
-import { useState } from 'react';
-import {
-  BarChart3,
-  Users,
-  CheckCircle2,
-  Calendar,
-  Flame,
-} from 'lucide-react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { BarChart3, Users, CheckCircle2, Calendar, Flame, AlertCircle, RefreshCw } from 'lucide-react';
+import adminService from '../../services/adminService';
+import useAuth from '../../hooks/useAuth';
+import useAdminRealtime from '../../hooks/useAdminRealtime';
+
+const RANGES = [
+  { label: '7D', value: '7d' },
+  { label: '30D', value: '30d' },
+  { label: '90D', value: '90d' },
+  { label: 'All', value: 'all' },
+];
 
 export default function AdminAnalytics() {
-  const [timeframe, setTimeframe] = useState('30D');
+  const { user } = useAuth();
+  const [timeframe, setTimeframe] = useState('30d');
+  const [analytics, setAnalytics] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const stats = [
-    { title: 'Weekly Active Students', value: '2,140', change: '+18%', icon: Users },
-    { title: 'Tasks Completed This Month', value: '14,320', change: '+24%', icon: CheckCircle2 },
-    { title: 'Schedules Generated', value: '8,410', change: '+11%', icon: Calendar },
-    { title: 'Active Habit Streaks', value: '1,890', change: '+15%', icon: Flame },
+  const fetchAnalytics = useCallback(async () => {
+    try {
+      setError('');
+      const res = await adminService.getAnalytics({ range: timeframe });
+      setAnalytics(res);
+    } catch (err) {
+      setError(err.message || 'Failed to load platform analytics.');
+    } finally {
+      setLoading(false);
+    }
+  }, [timeframe]);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchAnalytics();
+  }, [fetchAnalytics]);
+
+  useAdminRealtime(user?.role === 'admin', fetchAnalytics);
+
+  const statCards = [
+    {
+      title: 'Daily Active Users',
+      value: loading && !analytics ? '—' : analytics?.dailyActiveUsers ?? 0,
+      note: `${analytics?.weeklyActiveUsers ?? 0} weekly active`,
+      icon: Users,
+    },
+    {
+      title: 'Completed Tasks',
+      value: loading && !analytics ? '—' : analytics?.completedTasks ?? 0,
+      note: `Selected period`,
+      icon: CheckCircle2,
+    },
+    {
+      title: 'Schedules Generated',
+      value: loading && !analytics ? '—' : analytics?.schedulesGenerated ?? 0,
+      note: `Selected period`,
+      icon: Calendar,
+    },
+    {
+      title: 'Active Habit Streaks',
+      value: loading && !analytics ? '—' : analytics?.activeHabitStreaks ?? 0,
+      note: `Streaks > 0 days`,
+      icon: Flame,
+    },
   ];
+
+  const hourlyBars = useMemo(() => {
+    const raw = analytics?.hourlyDistribution || [];
+    const maxCount = Math.max(1, ...raw.map((r) => Number(r.count || 0)));
+    return raw.map((r) => ({
+      time: r.hour.slice(0, 3),
+      count: Number(r.count || 0),
+      pct: Math.round((Number(r.count || 0) / maxCount) * 100),
+    }));
+  }, [analytics?.hourlyDistribution]);
+
+  const totalEvents = hourlyBars.reduce((acc, b) => acc + b.count, 0);
 
   return (
     <div className="space-y-6 max-w-[1400px] mx-auto pb-10">
@@ -26,35 +85,57 @@ export default function AdminAnalytics() {
             Platform Analytics & Adoption
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time telemetry on scheduling utilization, habit retention, and study sessions.
+            Real-time database telemetry on active users, task completions, schedules, and habit streaks.
           </p>
         </div>
 
-        <div className="flex items-center p-1 rounded-lg bg-white border border-slate-200">
-          {['7D', '30D', '90D', '1Y'].map((t) => (
-            <button
-              key={t}
-              onClick={() => setTimeframe(t)}
-              className={`px-3 py-1 rounded text-xs font-semibold transition-colors duration-150 ease-out ${
-                timeframe === t
-                  ? 'bg-[#0f172a] text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {t}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center p-1 rounded-lg bg-white border border-slate-200">
+            {RANGES.map((r) => (
+              <button
+                key={r.value}
+                onClick={() => setTimeframe(r.value)}
+                className={`px-3 py-1 rounded text-xs font-semibold transition-colors duration-150 ease-out ${
+                  timeframe === r.value
+                    ? 'bg-[#0f172a] text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={fetchAnalytics}
+            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900"
+            title="Refresh analytics"
+          >
+            <RefreshCw size={15} strokeWidth={1.75} className={loading ? 'animate-spin' : ''} />
+          </button>
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <AlertCircle size={15} strokeWidth={1.75} />
+            {error}
+          </span>
+          <button onClick={fetchAnalytics} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((s) => {
+        {statCards.map((s) => {
           const Icon = s.icon;
           return (
             <div
               key={s.title}
-              className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150 ease-out"
+              className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">{s.title}</span>
@@ -64,47 +145,42 @@ export default function AdminAnalytics() {
               </div>
               <div className="mt-3 flex items-baseline justify-between">
                 <span className="text-2xl font-bold text-slate-900">{s.value}</span>
-                <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  {s.change}
-                </span>
+                <span className="text-2xs font-medium text-slate-500">{s.note}</span>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Engagement Distribution Card */}
+      {/* Hourly Activity Distribution */}
       <div className="p-5 rounded-xl bg-white border border-slate-200 space-y-4">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Daily Hourly Peak Traffic Distribution</h3>
+          <h3 className="text-sm font-bold text-slate-900">Hourly Platform Activity Distribution</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Students interact with Mind Tonic primarily at 08:30 AM (morning routine review) and 18:00 - 21:00 PM (study & workout check-ins).
+            Derived directly from recorded events in public.activity_logs ({totalEvents} total events in window).
           </p>
         </div>
 
-        <div className="h-44 flex items-end justify-between gap-2 pt-6 px-4 border-t border-slate-100">
-          {[
-            { time: '06h', val: 20 },
-            { time: '08h', val: 85 },
-            { time: '10h', val: 45 },
-            { time: '12h', val: 35 },
-            { time: '14h', val: 30 },
-            { time: '16h', val: 60 },
-            { time: '18h', val: 95 },
-            { time: '20h', val: 100 },
-            { time: '22h', val: 75 },
-            { time: '00h', val: 25 },
-          ].map((bar) => (
-            <div key={bar.time} className="flex-1 flex flex-col items-center gap-1.5">
-              <span className="text-3xs text-slate-400 font-mono">{bar.val}%</span>
-              <div
-                style={{ height: `${bar.val}%` }}
-                className="w-full max-w-[28px] rounded-t bg-[#0f172a] hover:bg-slate-700 transition-colors duration-150 ease-out"
-              />
-              <span className="text-3xs text-slate-500 font-medium">{bar.time}</span>
-            </div>
-          ))}
-        </div>
+        {totalEvents === 0 ? (
+          <div className="h-44 flex items-center justify-center border-t border-slate-100 text-xs text-slate-500">
+            No recorded user activity in the selected timeframe yet.
+          </div>
+        ) : (
+          <div className="h-44 flex items-end justify-between gap-1.5 pt-6 px-2 border-t border-slate-100">
+            {hourlyBars.map((bar) => (
+              <div key={bar.time} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                <span className="text-[10px] text-slate-500 font-mono">{bar.count}</span>
+                <div
+                  style={{ height: `${Math.max(4, bar.pct)}%` }}
+                  className={`w-full max-w-[20px] rounded-t transition-colors duration-150 ease-out ${
+                    bar.count > 0 ? 'bg-[#0f172a] hover:bg-slate-700' : 'bg-slate-100'
+                  }`}
+                />
+                <span className="text-[10px] text-slate-500 font-medium">{bar.time}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

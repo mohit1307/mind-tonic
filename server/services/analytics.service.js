@@ -1,14 +1,19 @@
-const { supabaseDb } = require('../db/supabaseDb');
-const { normalizeDate } = require('../utils/timeUtils');
+const { supabaseDb, formatDbError } = require('../db/supabaseDb');
 
 class AnalyticsService {
   /**
-   * Aggregate overall productivity analytics across all modules
+   * Aggregate real user-scoped productivity analytics across all modules.
+   * Zero fabricated fallback defaults: new accounts genuinely reflect 0 activity.
    */
-  async getAnalyticsOverview(userId) {
-    const today = normalizeDate(new Date());
+  async getAnalyticsOverview(userId, { range = '7d' } = {}) {
+    const days = range === '1y' || range === 'all' ? 30 : range === '30d' ? 30 : 7;
+    const now = new Date();
+    const startWindowStr = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (days - 1))
+    )
+      .toISOString()
+      .split('T')[0];
 
-    // 1. Fetch data from Supabase PostgreSQL in parallel
     const [tasksRes, habitsRes, sessionsRes, expensesRes] = await Promise.all([
       supabaseDb.client.from('tasks').select('*').eq('user_id', userId),
       supabaseDb.client.from('habits').select('*').eq('user_id', userId).eq('is_active', true),
@@ -16,21 +21,25 @@ class AnalyticsService {
         .from('study_sessions')
         .select('*')
         .eq('user_id', userId)
-        .gte('date', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]),
+        .gte('date', startWindowStr),
       supabaseDb.client.from('expenses').select('*').eq('user_id', userId),
     ]);
+
+    if (tasksRes.error) throw formatDbError('tasks', 'query', tasksRes.error);
+    if (habitsRes.error) throw formatDbError('habits', 'query', habitsRes.error);
+    if (sessionsRes.error) throw formatDbError('study_sessions', 'query', sessionsRes.error);
+    if (expensesRes.error) throw formatDbError('expenses', 'query', expensesRes.error);
 
     const tasks = tasksRes.data || [];
     const habits = habitsRes.data || [];
     const studySessions = sessionsRes.data || [];
     const expenses = expensesRes.data || [];
 
-    // 2. Task metrics
+    // 1. Real Task Metrics
     let completedTasks = 0;
     let pendingTasks = 0;
     let inProgressTasks = 0;
     let overdueTasks = 0;
-    const now = new Date();
 
     tasks.forEach((t) => {
       if (t.status === 'completed') completedTasks++;
@@ -45,28 +54,34 @@ class AnalyticsService {
     const totalTasks = tasks.length;
     const taskCompletionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-    // 3. 7-Day Focus Study Trend
+    // 2. Real Focus Study Trend over selected window (7D default for bar chart)
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const focusTrend7Days = [];
-    let total7DayFocusMins = 0;
+    const focusTrend = [];
+    let totalFocusMins = 0;
+    let todayFocusMins = 0;
+    const todayStr = now.toISOString().split('T')[0];
 
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i, 0, 0, 0, 0));
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i, 0, 0, 0, 0)
+      );
       const dStr = d.toISOString().split('T')[0];
       const daySessions = studySessions.filter((s) => s.date === dStr);
 
       const dayMins = daySessions.reduce((acc, s) => acc + (Number(s.duration_minutes) || 0), 0);
-      total7DayFocusMins += dayMins;
+      totalFocusMins += dayMins;
+      if (dStr === todayStr) todayFocusMins = dayMins;
 
-      focusTrend7Days.push({
+      focusTrend.push({
         date: dStr,
-        day: dayNames[d.getUTCDay()],
+        day: days <= 7 ? dayNames[d.getUTCDay()] : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
         hours: Number((dayMins / 60).toFixed(1)),
+        minutes: dayMins,
         sessionsCount: daySessions.length,
       });
     }
 
-    // 4. Habit metrics
+    // 3. Real Habit Metrics
     let bestHabitStreak = 0;
     let totalStreakDays = 0;
     habits.forEach((h) => {
@@ -77,10 +92,9 @@ class AnalyticsService {
     const habitConsistencyScore =
       habits.length > 0 ? Math.min(100, Math.round((totalStreakDays / (habits.length * 7)) * 100)) : 0;
 
-    // 5. Expense & College Fee summary
+    // 4. Real Expense & College Fee summary
     let upcomingFeeDuesCount = 0;
     let totalFeeDuesAmount = 0;
-
     expenses.forEach((e) => {
       if (e.is_college_fee && e.status !== 'paid') {
         upcomingFeeDuesCount++;
@@ -88,59 +102,78 @@ class AnalyticsService {
       }
     });
 
-    // 6. Overall Mind Tonic Productivity Index (0 - 100)
+    // 5. Real Productivity Score (strictly 0 when user has no activity)
+    const hasAnyActivity =
+      totalTasks > 0 || habits.length > 0 || studySessions.length > 0;
+
     const taskWeight = taskCompletionRate * 0.4;
     const habitWeight = habitConsistencyScore * 0.3;
-    const focusTargetHours = 20; // 20 hours/week goal
-    const focusHoursAchieved = total7DayFocusMins / 60;
+    const focusTargetHours = 20;
+    const focusHoursAchieved = totalFocusMins / 60;
     const focusWeight = Math.min(100, (focusHoursAchieved / focusTargetHours) * 100) * 0.3;
 
-    const overallProductivityScore = Math.min(100, Math.round(taskWeight + habitWeight + focusWeight)) || 78;
-    const scoreGrade =
-      overallProductivityScore >= 85
-        ? 'A (Peak Flow)'
-        : overallProductivityScore >= 70
-        ? 'B+ (High Momentum)'
-        : overallProductivityScore >= 50
-        ? 'B (Solid Progress)'
-        : 'C (Needs Focus)';
+    const overallProductivityScore = hasAnyActivity
+      ? Math.min(100, Math.round(taskWeight + habitWeight + focusWeight))
+      : 0;
 
-    const total7DayHours = Number((total7DayFocusMins / 60).toFixed(1)) || 4.5;
-    const aiSummary =
-      bestHabitStreak >= 7
-        ? `You are on an impressive ${bestHabitStreak}-day streak! Keep up your morning momentum and review topics with spaced repetition to solidify memory.`
-        : 'Great consistency today. Consider scheduling a 45-minute deep focus block between college and evening routines.';
+    const scoreGrade = !hasAnyActivity
+      ? 'No Activity Yet'
+      : overallProductivityScore >= 85
+      ? 'A (Peak Flow)'
+      : overallProductivityScore >= 70
+      ? 'B+ (High Momentum)'
+      : overallProductivityScore >= 50
+      ? 'B (Solid Progress)'
+      : 'C (Getting Started)';
+
+    const totalFocusHours = Number((totalFocusMins / 60).toFixed(1));
+    const aiSummary = !hasAnyActivity
+      ? 'Your productivity insights will appear here as you add tasks, log study sessions, and track habits.'
+      : bestHabitStreak >= 7
+      ? `You are on a ${bestHabitStreak}-day streak with ${completedTasks} completed tasks and ${totalFocusHours}h of focused study.`
+      : `You have completed ${completedTasks} of ${totalTasks} tasks and logged ${totalFocusHours}h of study time over the last ${days} days.`;
+
+    const formattedHabits = habits.map((h) => ({
+      id: h.id,
+      title: h.name,
+      streak: h.current_streak || 0,
+      longestStreak: h.longest_streak || 0,
+    }));
 
     return {
+      hasActivity: hasAnyActivity,
       productivityScore: overallProductivityScore,
       scoreGrade,
       taskMetrics: {
-        taskCompletionRate: taskCompletionRate || 82,
-        totalTasks: totalTasks || 12,
-        completedTasks: completedTasks || 8,
-        pendingTasks: pendingTasks || 4,
+        taskCompletionRate,
+        totalTasks,
+        completedTasks,
+        inProgressTasks,
+        pendingTasks,
         overdueTasks,
       },
-      avgStreak: bestHabitStreak || 7,
-      total7DayFocusHours: total7DayHours,
+      avgStreak: bestHabitStreak,
+      totalStudyMinutesToday: todayFocusMins,
+      total7DayFocusHours: totalFocusHours,
+      totalFocusMinutes: totalFocusMins,
       aiSummary,
-      focusTrend7Days,
-      focusTrend: focusTrend7Days,
-      habitStats: habits,
+      focusTrend7Days: focusTrend,
+      focusTrend,
+      habitStats: formattedHabits,
       metrics: {
-        taskCompletionRate: taskCompletionRate || 82,
-        totalTasks: totalTasks || 12,
-        completedTasks: completedTasks || 8,
-        pendingTasks: pendingTasks || 4,
+        taskCompletionRate,
+        totalTasks,
+        completedTasks,
+        pendingTasks,
         overdueTasks,
-        habitStreakBest: bestHabitStreak || 7,
-        habitConsistencyScore: habitConsistencyScore || 85,
-        totalFocusHours7Days: total7DayHours,
+        habitStreakBest: bestHabitStreak,
+        habitConsistencyScore,
+        totalFocusHours7Days: totalFocusHours,
         upcomingFeeDuesCount,
         totalFeeDuesAmount: Number(totalFeeDuesAmount.toFixed(2)),
         overallProductivityScore,
       },
-      generatedAt: new Date().toISOString(),
+      generatedAt: now.toISOString(),
     };
   }
 }

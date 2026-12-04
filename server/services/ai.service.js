@@ -74,6 +74,28 @@ class AIService {
 
     await supabaseDb.update('ai_conversations', { id: conversation.id }, { messages });
 
+    // Record real AI Assistant usage telemetry (never store raw message secrets)
+    try {
+      await Promise.all([
+        supabaseDb.insert('feature_events', {
+          user_id: userId,
+          feature: 'ai_assistant',
+          action: finalAction?.type || 'chat_message',
+        }),
+        supabaseDb.insert('activity_logs', {
+          user_id: userId,
+          event_type: 'ai_assistant_used',
+          title: 'AI Assistant query',
+          description: finalAction?.type
+            ? `AI proposed action: ${finalAction.type}`
+            : 'Student queried AI Assistant',
+          icon_type: 'ai',
+        }),
+      ]);
+    } catch (_telemetryErr) {
+      // Non-fatal if telemetry insert fails
+    }
+
     return {
       conversationId: conversation.id,
       message: assistantMsg,

@@ -50,6 +50,13 @@ export default function AdminSidebar({
     checkHealth();
   }, []);
 
+  const initials = (user?.name || user?.email || 'AD')
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
@@ -168,16 +175,18 @@ export default function AdminSidebar({
             }`}
           >
             <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
-              AD
+              {initials}
             </div>
 
             {!collapsed && (
               <>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-slate-900 truncate">
-                    Administrator
+                    {user?.name || 'Administrator'}
                   </p>
-                  <p className="text-[11px] text-slate-500 truncate">Platform Master</p>
+                  <p className="text-[11px] text-slate-500 truncate capitalize">
+                    {user?.role || 'admin'}
+                  </p>
                 </div>
                 <ChevronDown size={14} strokeWidth={1.75} className="text-slate-400" />
               </>

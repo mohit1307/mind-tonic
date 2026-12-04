@@ -1,4 +1,4 @@
-const { supabaseDb } = require('../db/supabaseDb');
+const { supabaseDb, formatDbError } = require('../db/supabaseDb');
 const { normalizeDate } = require('../utils/timeUtils');
 const ApiError = require('../utils/apiError');
 
@@ -44,12 +44,14 @@ class HabitService {
    * Get all active habits for user, decorated with today's status & 7-day history
    */
   async getHabits(userId) {
-    const { data: dbHabits } = await supabaseDb.client
+    const { data: dbHabits, error: habitsError } = await supabaseDb.client
       .from('habits')
       .select('*')
       .eq('user_id', userId)
       .eq('is_active', true)
       .order('created_at', { ascending: false });
+
+    if (habitsError) throw formatDbError('habits', 'query', habitsError);
 
     const habits = (dbHabits || []).map(mapHabitToApi);
     const today = normalizeDate(new Date());
@@ -254,11 +256,13 @@ class HabitService {
    * Get habit statistics & past 7-day completion trend for charts
    */
   async getHabitStats(userId) {
-    const { data: habits } = await supabaseDb.client
+    const { data: habits, error: habitsErr } = await supabaseDb.client
       .from('habits')
       .select('*')
       .eq('user_id', userId)
       .eq('is_active', true);
+
+    if (habitsErr) throw formatDbError('habits', 'query', habitsErr);
 
     const totalHabits = (habits || []).length;
     const today = normalizeDate(new Date());

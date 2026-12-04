@@ -16,6 +16,7 @@ const registerSchema = Joi.object({
     'string.min': 'Password must be at least 6 characters long',
     'any.required': 'Password is required',
   }),
+  redirectTo: Joi.string().uri().optional(),
 });
 
 const loginSchema = Joi.object({
@@ -28,15 +29,33 @@ const loginSchema = Joi.object({
   }),
 });
 
+const demoLoginSchema = Joi.object({
+  role: Joi.string().valid('student', 'admin').required().messages({
+    'any.only': 'Demo role must be either student or admin',
+    'any.required': 'Demo role is required',
+  }),
+});
+
+const emailOnlySchema = Joi.object({
+  email: Joi.string().trim().email().required().messages({
+    'string.email': 'Please provide a valid email address',
+    'any.required': 'Email is required',
+  }),
+  redirectTo: Joi.string().uri().optional(),
+});
+
 const refreshSchema = Joi.object({
   refreshToken: Joi.string().required().messages({
     'any.required': 'Refresh token is required',
   }),
 });
 
+// Explicitly disallow role, status, or id modifications through profile updates
 const updateProfileSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100),
   avatar: Joi.string().allow(''),
+  college: Joi.string().trim().max(150).allow(''),
+  semester: Joi.number().integer().min(1).max(12),
   preferences: Joi.object({
     timezone: Joi.string(),
     workingHoursStart: Joi.string().pattern(timeRegex).message('workingHoursStart must be HH:MM format'),
@@ -50,7 +69,9 @@ const updateProfileSchema = Joi.object({
     }),
     theme: Joi.string().valid('dark', 'light'),
   }),
-}).min(1);
+})
+  .min(1)
+  .unknown(false);
 
 const changePasswordSchema = Joi.object({
   currentPassword: Joi.string().required().messages({
@@ -65,6 +86,8 @@ const changePasswordSchema = Joi.object({
 module.exports = {
   registerSchema,
   loginSchema,
+  demoLoginSchema,
+  emailOnlySchema,
   refreshSchema,
   updateProfileSchema,
   changePasswordSchema,

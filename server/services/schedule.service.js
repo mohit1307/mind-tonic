@@ -1,4 +1,4 @@
-const { supabaseDb } = require('../db/supabaseDb');
+const { supabaseDb, formatDbError } = require('../db/supabaseDb');
 const taskService = require('./task.service');
 const schedulerEngine = require('../engines/scheduler');
 const { normalizeDate, timeToMinutes, minutesToTime } = require('../utils/timeUtils');
@@ -59,11 +59,13 @@ class ScheduleService {
       };
     }
 
-    const { data: events } = await supabaseDb.client
+    const { data: events, error: eventsErr } = await supabaseDb.client
       .from('schedule_events')
       .select('*')
       .eq('schedule_id', schedule.id)
       .order('start_time', { ascending: true });
+
+    if (eventsErr) throw formatDbError('schedule_events', 'query', eventsErr);
 
     const blocks = (events || []).map(mapEventToBlock);
 
@@ -72,6 +74,7 @@ class ScheduleService {
       id: schedule.id,
       userId: schedule.user_id,
       date: targetDate,
+      status: schedule.status || 'active',
       totalFocusMinutes: schedule.total_focus_minutes || 0,
       completedMinutes: schedule.completed_minutes || 0,
       isDraft: schedule.is_draft,
@@ -151,8 +154,11 @@ class ScheduleService {
       schedule = await supabaseDb.insert('schedules', {
         user_id: userId,
         date: dateStr,
+        status: 'active',
         is_draft: false,
       });
+    } else {
+      await supabaseDb.update('schedules', { id: schedule.id }, { status: 'active', is_draft: false });
     }
 
     // 5. Replace existing schedule events
@@ -182,8 +188,11 @@ class ScheduleService {
       schedule = await supabaseDb.insert('schedules', {
         user_id: userId,
         date: dateStr,
+        status: 'active',
         is_draft: false,
       });
+    } else {
+      await supabaseDb.update('schedules', { id: schedule.id }, { status: 'active', is_draft: false });
     }
 
     // Replace schedule_events

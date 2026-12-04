@@ -1,121 +1,54 @@
-import { useState, useEffect } from 'react';
-import {
-  Users,
-  Search,
-  Filter,
-  CheckCircle2,
-  Ban,
-  Shield,
-  Clock,
-  ArrowUpDown,
-  MoreVertical,
-} from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Users, Search, AlertCircle, RefreshCw } from 'lucide-react';
 import adminService from '../../services/adminService';
+import useAuth from '../../hooks/useAuth';
+import useAdminRealtime from '../../hooks/useAdminRealtime';
 
 export default function AdminUsers() {
-  const [users, setUsers] = useState([
-    {
-      id: 'u-1',
-      name: 'Rohan Kumar',
-      email: 'rohan.kumar@college.edu',
-      initials: 'RK',
-      role: 'student',
-      status: 'active',
-      joinedAt: '2 min ago',
-      tasksCount: 14,
-    },
-    {
-      id: 'u-2',
-      name: 'Sneha Patel',
-      email: 'sneha.patel@tech.ac.in',
-      initials: 'SP',
-      role: 'student',
-      status: 'active',
-      joinedAt: '5 min ago',
-      tasksCount: 22,
-    },
-    {
-      id: 'u-3',
-      name: 'Aman Kapoor',
-      email: 'aman.kapoor@univ.edu',
-      initials: 'AK',
-      role: 'student',
-      status: 'active',
-      joinedAt: '8 min ago',
-      tasksCount: 9,
-    },
-    {
-      id: 'u-4',
-      name: 'Priya Sharma',
-      email: 'priya.sharma@iit.ac.in',
-      initials: 'PS',
-      role: 'student',
-      status: 'active',
-      joinedAt: '15 min ago',
-      tasksCount: 31,
-    },
-    {
-      id: 'u-5',
-      name: 'Mohit Jindal',
-      email: 'mohit@mindtonic.ai',
-      initials: 'MJ',
-      role: 'student',
-      status: 'active',
-      joinedAt: '1 hour ago',
-      tasksCount: 12,
-    },
-  ]);
-
+  const { user: currentUser } = useAuth();
+  const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
-  const [loading, setLoading] = useState(false);
-  const [actionMessage, setActionMessage] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [actionMessage, setActionMessage] = useState('');
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
-      setLoading(true);
+      setError('');
       const res = await adminService.getUsers({
-        search,
+        search: search.trim() || undefined,
         status: filterStatus !== 'all' ? filterStatus : undefined,
       });
-      if (res?.users) {
-        setUsers(res.users);
-      }
+      setUsers(res?.users || []);
     } catch (err) {
-      console.warn('Admin user fetch fallback:', err);
+      setError(err.message || 'Failed to retrieve registered users.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, filterStatus]);
 
   useEffect(() => {
+    setLoading(true);
     fetchUsers();
-  }, [filterStatus]);
+  }, [fetchUsers]);
 
-  const handleToggleStatus = async (user) => {
-    const nextStatus = user.status === 'active' ? 'suspended' : 'active';
+  useAdminRealtime(currentUser?.role === 'admin', fetchUsers);
+
+  const handleToggleStatus = async (targetUser) => {
+    const nextStatus = targetUser.status === 'active' ? 'suspended' : 'active';
+    setError('');
     try {
-      await adminService.updateUserStatus(user.id, nextStatus);
+      await adminService.updateUserStatus(targetUser.id, nextStatus);
       setUsers((prev) =>
-        prev.map((u) => (u.id === user.id ? { ...u, status: nextStatus } : u))
+        prev.map((u) => (u.id === targetUser.id ? { ...u, status: nextStatus } : u))
       );
-      setActionMessage(`User ${user.name} is now ${nextStatus}.`);
-      setTimeout(() => setActionMessage(null), 3000);
+      setActionMessage(`User ${targetUser.name} is now ${nextStatus}.`);
+      setTimeout(() => setActionMessage(''), 3500);
     } catch (err) {
-      setUsers((prev) =>
-        prev.map((u) => (u.id === user.id ? { ...u, status: nextStatus } : u))
-      );
+      setError(err.message || 'Failed to update user account status.');
     }
   };
-
-  const filteredUsers = users.filter((u) => {
-    const matchesSearch =
-      !search ||
-      u.name.toLowerCase().includes(search.toLowerCase()) ||
-      u.email.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || u.status === filterStatus;
-    return matchesSearch && matchesStatus;
-  });
 
   return (
     <div className="space-y-6 max-w-[1400px] mx-auto pb-10">
@@ -127,7 +60,7 @@ export default function AdminUsers() {
             User Management
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Manage registered accounts, view routines, and adjust privileges.
+            View registered Supabase accounts, roles, and manage access status.
           </p>
         </div>
 
@@ -153,8 +86,28 @@ export default function AdminUsers() {
             <option value="active">Active Only</option>
             <option value="suspended">Suspended</option>
           </select>
+
+          <button
+            onClick={fetchUsers}
+            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900"
+            title="Refresh users"
+          >
+            <RefreshCw size={15} strokeWidth={1.75} className={loading ? 'animate-spin' : ''} />
+          </button>
         </div>
       </div>
+
+      {error && (
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <AlertCircle size={15} strokeWidth={1.75} />
+            {error}
+          </span>
+          <button onClick={fetchUsers} className="font-semibold underline">
+            Retry
+          </button>
+        </div>
+      )}
 
       {actionMessage && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
@@ -172,59 +125,75 @@ export default function AdminUsers() {
                 <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Tasks</th>
-                <th className="py-3 px-4">Joined</th>
+                <th className="py-3 px-4">Registered</th>
                 <th className="py-3 px-5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredUsers.map((user) => (
-                <tr key={user.id} className="hover:bg-slate-50/70 transition-colors duration-150 ease-out">
-                  <td className="py-3.5 px-5 flex items-center gap-3">
-                    <div className="w-7 h-7 rounded-full bg-[#0f172a] flex items-center justify-center text-white font-bold text-2xs flex-shrink-0">
-                      {user.initials || 'U'}
-                    </div>
-                    <div>
-                      <div className="font-bold text-slate-900">{user.name}</div>
-                      <div className="text-2xs text-slate-500">{user.email}</div>
-                    </div>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2 py-0.5 rounded text-2xs font-medium bg-slate-100 text-slate-700 border border-slate-200 capitalize">
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span
-                      className={`px-2 py-0.5 rounded text-2xs font-semibold flex items-center gap-1.5 w-fit ${
-                        user.status === 'active'
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-rose-50 text-rose-800 border border-rose-200'
-                      }`}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'active' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
-                      {user.status === 'active' ? 'Active' : 'Suspended'}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 font-semibold text-slate-800">
-                    {user.tasksCount || 0}
-                  </td>
-                  <td className="py-3.5 px-4 text-slate-500">
-                    {user.joinedAt}
-                  </td>
-                  <td className="py-3.5 px-5 text-right">
-                    <button
-                      onClick={() => handleToggleStatus(user)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 ease-out ${
-                        user.status === 'active'
-                          ? 'bg-white hover:bg-rose-50 text-rose-700 border-rose-200'
-                          : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'
-                      }`}
-                    >
-                      {user.status === 'active' ? 'Suspend' : 'Reactivate'}
-                    </button>
+              {loading && users.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                    Loading registered users...
                   </td>
                 </tr>
-              ))}
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-500">
+                    No users match the current search or filter criteria.
+                  </td>
+                </tr>
+              ) : (
+                users.map((u) => (
+                  <tr key={u.id} className="hover:bg-slate-50/70 transition-colors duration-150 ease-out">
+                    <td className="py-3.5 px-5 flex items-center gap-3">
+                      <div className="w-7 h-7 rounded-full bg-[#0f172a] flex items-center justify-center text-white font-bold text-2xs flex-shrink-0">
+                        {u.initials || 'U'}
+                      </div>
+                      <div>
+                        <div className="font-bold text-slate-900">{u.name}</div>
+                        <div className="text-2xs text-slate-500">{u.email}</div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="px-2 py-0.5 rounded text-2xs font-medium bg-slate-100 text-slate-700 border border-slate-200 capitalize">
+                        {u.role}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`px-2 py-0.5 rounded text-2xs font-semibold flex items-center gap-1.5 w-fit ${
+                          u.status === 'active'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-rose-50 text-rose-800 border border-rose-200'
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${u.status === 'active' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+                        {u.status === 'active' ? 'Active' : 'Suspended'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 font-semibold text-slate-800">
+                      {u.tasksCount ?? 0}
+                    </td>
+                    <td className="py-3.5 px-4 text-slate-500">
+                      {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : u.joinedAt}
+                    </td>
+                    <td className="py-3.5 px-5 text-right">
+                      {u.id !== currentUser?.id && (
+                        <button
+                          onClick={() => handleToggleStatus(u)}
+                          className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors duration-150 ease-out ${
+                            u.status === 'active'
+                              ? 'bg-white hover:bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200'
+                          }`}
+                        >
+                          {u.status === 'active' ? 'Suspend' : 'Reactivate'}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

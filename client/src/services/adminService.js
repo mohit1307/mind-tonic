@@ -2,10 +2,18 @@ import api from './api';
 
 export const adminService = {
   /**
-   * Get unified admin dashboard overview metrics
+   * Get unified admin dashboard overview metrics with date range filtering
    */
-  async getOverview() {
-    const response = await api.get('/admin/overview');
+  async getOverview(params = {}) {
+    const response = await api.get('/admin/overview', { params });
+    return response.data;
+  },
+
+  /**
+   * Get platform-wide analytics metrics & hourly engagement
+   */
+  async getAnalytics(params = {}) {
+    const response = await api.get('/admin/analytics', { params });
     return response.data;
   },
 
@@ -28,8 +36,8 @@ export const adminService = {
   /**
    * Get platform activity & audit logs
    */
-  async getLogs() {
-    const response = await api.get('/admin/logs');
+  async getLogs(params = {}) {
+    const response = await api.get('/admin/logs', { params });
     return response.data;
   },
 

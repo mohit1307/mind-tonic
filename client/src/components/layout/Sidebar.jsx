@@ -58,7 +58,7 @@ export default function Sidebar({
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
-  let pendingCount = 3;
+  let pendingCount = 0;
   try {
     const taskContext = useTaskContext();
     if (taskContext?.stats?.pending !== undefined) {
@@ -67,6 +67,13 @@ export default function Sidebar({
   } catch {
     // fallback
   }
+
+  const getInitials = (name = '') => {
+    const parts = String(name).trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'S';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -172,16 +179,20 @@ export default function Sidebar({
         })}
       </div>
 
-      {/* Streak Indicator (Clean, non-decorative, Rule 1 & Rule 2) */}
+      {/* Workspace Summary Footer */}
       {!collapsed && (
         <div className="px-3 pb-3">
           <div className="p-3 rounded-lg border border-slate-200 bg-[#f4f5f8] text-slate-800">
             <div className="flex items-center gap-2">
               <Award size={16} strokeWidth={1.75} className="text-[#0f172a]" />
-              <span className="text-xs font-semibold text-slate-900">7-Day Streak</span>
+              <span className="text-xs font-semibold text-slate-900">
+                {pendingCount === 0 ? 'Inbox Clear' : `${pendingCount} Pending`}
+              </span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              All daily deliverables on track
+              {pendingCount === 0
+                ? 'All tasks on track today'
+                : 'Tasks awaiting completion'}
             </p>
           </div>
         </div>
@@ -197,16 +208,18 @@ export default function Sidebar({
             }`}
           >
             <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
-              MJ
+              {getInitials(user?.name || user?.email)}
             </div>
 
             {!collapsed && (
               <>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-slate-900 truncate">
-                    {user?.name || 'Mohit Jindal'}
+                    {user?.name || 'Student'}
                   </p>
-                  <p className="text-[11px] text-slate-500 truncate">Student</p>
+                  <p className="text-[11px] text-slate-500 truncate capitalize">
+                    {user?.role || 'student'}
+                  </p>
                 </div>
                 <ChevronDown size={14} strokeWidth={1.75} className="text-slate-400" />
               </>

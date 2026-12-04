@@ -19,16 +19,18 @@ export default function AdminSettings() {
 
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     async function loadSettings() {
       try {
+        setError('');
         const res = await adminService.getSettings();
         if (res?.settings) {
           setSettings(res.settings);
         }
       } catch (err) {
-        console.warn('Admin settings load:', err);
+        setError(err.message || 'Failed to load platform configuration.');
       }
     }
     loadSettings();
@@ -41,12 +43,13 @@ export default function AdminSettings() {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setError('');
     try {
       await adminService.updateSettings(settings);
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
-      console.error('Save failed:', err);
+      setError(err.message || 'Failed to save platform settings.');
     } finally {
       setSaving(false);
     }
@@ -74,6 +77,12 @@ export default function AdminSettings() {
           {saving ? 'Saving...' : 'Save Configuration'}
         </button>
       </div>
+
+      {error && (
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+          {error}
+        </div>
+      )}
 
       {savedSuccess && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">

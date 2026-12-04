@@ -14,7 +14,7 @@ import useAuth from '../../hooks/useAuth';
 import { useTheme } from '../../context/ThemeContext';
 
 export default function AdminTopBar({ onMenuClick }) {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -92,8 +92,8 @@ export default function AdminTopBar({ onMenuClick }) {
                 <span className="text-[11px] text-emerald-600 font-medium">Online</span>
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs text-slate-700">
-                <p className="font-medium text-slate-900">User Activity Synchronized</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">2,980 active students synchronized across routine tables.</p>
+                <p className="font-medium text-slate-900">Supabase Realtime Connected</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">Live PostgreSQL monitoring and RLS enforcement active.</p>
               </div>
             </div>
           )}
@@ -125,8 +125,8 @@ export default function AdminTopBar({ onMenuClick }) {
               className="absolute right-0 mt-2 w-56 rounded-xl bg-white p-1.5 shadow-lg border border-slate-200 z-50"
             >
               <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                <p className="text-xs font-semibold text-slate-900">Platform Administrator</p>
-                <p className="text-[11px] text-slate-500">admin@mindtonic.ai</p>
+                <p className="text-xs font-semibold text-slate-900 truncate">{user?.name || 'Administrator'}</p>
+                <p className="text-[11px] text-slate-500 truncate">{user?.email || 'Admin Console'}</p>
               </div>
 
               <button

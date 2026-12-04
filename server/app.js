@@ -10,6 +10,9 @@ const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Trust Vercel / reverse proxy headers for accurate IP rate limiting
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 

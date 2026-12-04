@@ -1,5 +1,7 @@
 const multer = require('multer');
 const path = require('path');
+const os = require('os');
+const fs = require('fs');
 const crypto = require('crypto');
 const env = require('../config/env');
 const ApiError = require('../utils/apiError');
@@ -12,10 +14,16 @@ const ALLOWED_TYPES = {
   'application/pdf': '.pdf',
 };
 
-// Storage configuration
+// Storage configuration (uses /tmp on Vercel serverless, ./uploads locally)
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
-    cb(null, path.resolve(__dirname, '..', env.UPLOAD_DIR));
+    const targetDir = process.env.VERCEL
+      ? path.join(os.tmpdir(), 'mind-tonic-uploads')
+      : path.resolve(__dirname, '..', env.UPLOAD_DIR);
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
+    }
+    cb(null, targetDir);
   },
   filename: (_req, file, cb) => {
     const uniqueSuffix = crypto.randomBytes(16).toString('hex');

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { supabaseDb } = require('../db/supabaseDb');
+const { supabaseDb, formatDbError } = require('../db/supabaseDb');
 const ocrProcessor = require('../utils/ocrProcessor');
 const ApiError = require('../utils/apiError');
 
@@ -113,21 +113,11 @@ class DocumentService {
 
       const { data: docs, error } = await q;
       if (error) {
-        const fallback = supabaseDb._memoryFindMany('documents', { user_id: userId });
-        let list = fallback.data || [];
-        if (category && category !== 'all') {
-          list = list.filter((d) => d.category === category);
-        }
-        if (search && search.trim()) {
-          const s = search.trim().toLowerCase();
-          list = list.filter((d) => (d.title || '').toLowerCase().includes(s) || (d.original_name || '').toLowerCase().includes(s));
-        }
-        return list.map(mapDocToApi);
+        throw formatDbError('documents', 'query', error);
       }
       return (docs || []).map(mapDocToApi);
-    } catch (_err) {
-      const fallback = supabaseDb._memoryFindMany('documents', { user_id: userId });
-      return (fallback.data || []).map(mapDocToApi);
+    } catch (err) {
+      throw err;
     }
   }
 

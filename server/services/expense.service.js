@@ -1,4 +1,4 @@
-const { supabaseDb } = require('../db/supabaseDb');
+const { supabaseDb, formatDbError } = require('../db/supabaseDb');
 const ApiError = require('../utils/apiError');
 const { normalizeDate } = require('../utils/timeUtils');
 
@@ -137,20 +137,12 @@ class ExpenseService {
 
       const { data: expenses, error } = await q;
       if (error) {
-        const fallback = supabaseDb._memoryFindMany('expenses', { user_id: userId });
-        let list = fallback.data || [];
-        if (category && category !== 'all') list = list.filter((e) => e.category === category);
-        if (status && status !== 'all') list = list.filter((e) => e.status === status);
-        if (isCollegeFee !== undefined && isCollegeFee !== '') {
-          list = list.filter((e) => Boolean(e.is_college_fee) === (String(isCollegeFee) === 'true'));
-        }
-        return list.map((e) => mapExpenseToApi(e));
+        throw formatDbError('expenses', 'query', error);
       }
 
       return (expenses || []).map((e) => mapExpenseToApi(e, e.documents));
-    } catch (_err) {
-      const fallback = supabaseDb._memoryFindMany('expenses', { user_id: userId });
-      return (fallback.data || []).map((e) => mapExpenseToApi(e));
+    } catch (err) {
+      throw err;
     }
   }
 
@@ -241,18 +233,13 @@ class ExpenseService {
         .limit(5),
     ]);
 
+    if (monthExpensesRes?.error) throw formatDbError('expenses', 'query', monthExpensesRes.error);
+    if (allCollegeFeesRes?.error) throw formatDbError('expenses', 'query', allCollegeFeesRes.error);
+    if (recentRes?.error) throw formatDbError('expenses', 'query', recentRes.error);
+
     let monthExpenses = monthExpensesRes?.data || [];
     let allCollegeFees = allCollegeFeesRes?.data || [];
     let recentExpenses = (recentRes?.data || []).map((e) => mapExpenseToApi(e, e.documents));
-
-    if (monthExpensesRes?.error || allCollegeFeesRes?.error || (monthExpenses.length === 0 && allCollegeFees.length === 0)) {
-      const mem = supabaseDb._memoryFindMany('expenses', { user_id: userId }).data || [];
-      if (mem.length > 0) {
-        monthExpenses = mem;
-        allCollegeFees = mem.filter((e) => Boolean(e.is_college_fee));
-        recentExpenses = mem.slice(0, 5).map((e) => mapExpenseToApi(e));
-      }
-    }
 
     let totalSpentThisMonth = 0;
     const categoryTotals = {};
